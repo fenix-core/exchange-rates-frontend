@@ -1,9 +1,8 @@
 name: Docker Build & Publish on Release
 
-# ADR 0008 (exchange-rates-api): GHCR is the primary registry (production
-# pulls from it, no rate limit, authenticated with the built-in token) and
-# Docker Hub is an optional public mirror, pushed only when its credentials
-# are configured. One build, both registries.
+# Images go to Docker Hub. GHCR is opt-in only (repo variable
+# `PUBLISH_GHCR=true`): this repo is private, so GHCR packages count against
+# the paid GitHub Packages storage quota.
 #
 # Tags: `vX.Y.Z` always; `latest` only for non-prerelease releases.
 
@@ -13,9 +12,9 @@ on:
       - published
 
 env:
-  GHCR_REPOSITORY: ghcr.io/${{ github.repository_owner }}/exchange-rates-web
   DOCKER_HUB_REGISTRY: ${{ vars.DOCKER_HUB_REGISTRY || 'docker.io' }}
   DOCKER_HUB_REPOSITORY: ${{ vars.DOCKER_HUB_REPOSITORY || format('{0}/exchange-rates-web', vars.DOCKER_HUB_USERNAME) }}
+  GHCR_REPOSITORY: ghcr.io/${{ github.repository_owner }}/exchange-rates-web
 
 jobs:
   # Same checks as every PR (typecheck, unit tests, build).
@@ -41,27 +40,41 @@ jobs:
         env:
           DOCKER_HUB_USERNAME: ${{ vars.DOCKER_HUB_USERNAME }}
           DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+          PUBLISH_GHCR: ${{ vars.PUBLISH_GHCR }}
         run: |
+          docker_hub=false
+          ghcr=false
+          if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
+            docker_hub=true
+          fi
+          if [[ "${PUBLISH_GHCR}" == "true" ]]; then
+            ghcr=true
+          fi
+          if [[ "${docker_hub}" == "false" && "${ghcr}" == "false" ]]; then
+            echo "::error::No registry configured: set the DOCKER_HUB_USERNAME variable and DOCKER_HUB_TOKEN secret (or PUBLISH_GHCR=true)."
+            exit 1
+          fi
           {
+            echo "docker_hub=${docker_hub}"
+            echo "ghcr=${ghcr}"
             echo "images<<EOF"
-            echo "${GHCR_REPOSITORY}"
-            if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
-              echo "${DOCKER_HUB_REGISTRY}/${DOCKER_HUB_REPOSITORY}"
+            if [[ "${docker_hub}" == "true" ]]; then
+              # Bare `user/name` = Docker Hub; DOCKER_HUB_REGISTRY is only the login
+              # endpoint (may be a URL like https://index.docker.io/v1/).
+              echo "${DOCKER_HUB_REPOSITORY}"
+            fi
+            if [[ "${ghcr}" == "true" ]]; then
+              echo "${GHCR_REPOSITORY}"
             fi
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-          if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
-            echo "docker_hub=true" >> "$GITHUB_OUTPUT"
-            echo "Publishing to GHCR and Docker Hub (${DOCKER_HUB_REPOSITORY})"
-          else
-            echo "docker_hub=false" >> "$GITHUB_OUTPUT"
-            echo "Docker Hub credentials not configured: publishing to GHCR only"
-          fi
+          echo "Docker Hub: ${docker_hub} (${DOCKER_HUB_REPOSITORY}) · GHCR: ${ghcr}"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
       - name: Login to GHCR
+        if: steps.registries.outputs.ghcr == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
