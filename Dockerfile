@@ -10,8 +10,13 @@ RUN pnpm build
 
 # Nitro output is self-contained: no node_modules in the runtime image.
 FROM node:22.23-alpine
+ARG BUILD_VERSION=dev
+LABEL org.opencontainers.image.title="exchange-rates-web" \
+      org.opencontainers.image.licenses="BUSL-1.1" \
+      org.opencontainers.image.version="${BUILD_VERSION}"
 WORKDIR /app
 ENV NODE_ENV=production \
+    APP_VERSION=${BUILD_VERSION} \
     HOST=0.0.0.0 \
     PORT=3000
 COPY --from=builder --chown=node:node /app/.output ./.output

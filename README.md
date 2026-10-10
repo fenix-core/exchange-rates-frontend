@@ -38,6 +38,24 @@ server/
 shared/utils/catalog.ts       countries, providers and currency aliases
 ```
 
+## Docker image
+
+Publishing a GitHub **Release** (tag `vX.Y.Z`) runs CI and then pushes the image (ADR 0008 of the API: GHCR primary, Docker Hub mirror):
+
+| Registry | Image | When |
+|---|---|---|
+| GHCR | `ghcr.io/fenix-core/exchange-rates-web:vX.Y.Z` (+ `latest`) | Always (built-in `GITHUB_TOKEN`) |
+| Docker Hub | `<DOCKER_HUB_USERNAME>/exchange-rates-web:vX.Y.Z` (+ `latest`) | Only if the repo has the `DOCKER_HUB_USERNAME` variable and `DOCKER_HUB_TOKEN` secret (optional `DOCKER_HUB_REPOSITORY`) |
+
+Prereleases get only the version tag, never `latest`. PRs touching the `Dockerfile` or dependencies build the image without pushing (`docker.yaml`).
+
+```bash
+gh release create v0.1.0 --generate-notes        # triggers publish.yaml
+docker run --rm -p 3000:3000 --env-file .env ghcr.io/fenix-core/exchange-rates-web:v0.1.0
+```
+
+The GHCR package inherits the repo's private visibility: the host that pulls it needs `docker login ghcr.io` with a token that has `read:packages`.
+
 ## Ads and captcha
 
 Both are off until configured (see `.env.example`):

@@ -11,6 +11,8 @@ on:
       - main
     paths-ignore:
       - '**/*.md'
+  # Reused by publish.yaml: an image is only published from code that passes CI.
+  workflow_call:
 
 # A newer push to the same PR cancels the run in progress; pushes to main
 # always run to completion.

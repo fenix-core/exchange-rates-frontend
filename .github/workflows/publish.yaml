@@ -1,0 +1,104 @@
+name: Docker Build & Publish on Release
+
+# ADR 0008 (exchange-rates-api): GHCR is the primary registry (production
+# pulls from it, no rate limit, authenticated with the built-in token) and
+# Docker Hub is an optional public mirror, pushed only when its credentials
+# are configured. One build, both registries.
+#
+# Tags: `vX.Y.Z` always; `latest` only for non-prerelease releases.
+
+on:
+  release:
+    types:
+      - published
+
+env:
+  GHCR_REPOSITORY: ghcr.io/${{ github.repository_owner }}/exchange-rates-web
+  DOCKER_HUB_REGISTRY: ${{ vars.DOCKER_HUB_REGISTRY || 'docker.io' }}
+  DOCKER_HUB_REPOSITORY: ${{ vars.DOCKER_HUB_REPOSITORY || format('{0}/exchange-rates-web', vars.DOCKER_HUB_USERNAME) }}
+
+jobs:
+  # Same checks as every PR (typecheck, unit tests, build).
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yaml
+
+  push-image:
+    name: Build and push image
+    needs:
+      - ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v6
+
+      - name: Resolve target registries
+        id: registries
+        env:
+          DOCKER_HUB_USERNAME: ${{ vars.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+        run: |
+          {
+            echo "images<<EOF"
+            echo "${GHCR_REPOSITORY}"
+            if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
+              echo "${DOCKER_HUB_REGISTRY}/${DOCKER_HUB_REPOSITORY}"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
+            echo "docker_hub=true" >> "$GITHUB_OUTPUT"
+            echo "Publishing to GHCR and Docker Hub (${DOCKER_HUB_REPOSITORY})"
+          else
+            echo "docker_hub=false" >> "$GITHUB_OUTPUT"
+            echo "Docker Hub credentials not configured: publishing to GHCR only"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Login to Docker Hub
+        if: steps.registries.outputs.docker_hub == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.DOCKER_HUB_REGISTRY }}
+          username: ${{ vars.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.registries.outputs.images }}
+          flavor: |
+            latest=false
+          tags: |
+            type=ref,event=tag
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
+
+      # linux/amd64 covers the Contabo VPS and Docker Desktop. Add
+      # `linux/arm64` here (same job, multi-arch manifest) if ARM hosts appear.
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            BUILD_VERSION=${{ github.event.release.tag_name }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=image
+          cache-to: type=gha,mode=max,scope=image
