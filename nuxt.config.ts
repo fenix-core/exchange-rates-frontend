@@ -1,0 +1,61 @@
+// Universal rendering: pages are server-rendered (SEO, fast first paint) and
+// then hydrate into an SPA. Rate pages use stale-while-revalidate so the
+// upstream API is hit at most once per window regardless of traffic.
+export default defineNuxtConfig({
+	compatibilityDate: '2026-10-01',
+	devtools: { enabled: true },
+
+	modules: ['@nuxt/ui'],
+
+	css: ['~/assets/css/main.css'],
+
+	app: {
+		head: {
+			htmlAttrs: { lang: 'es' },
+			link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+			meta: [{ name: 'theme-color', content: '#0f766e' }],
+		},
+	},
+
+	routeRules: {
+		// Single country for now; `/` becomes a real landing once there are more.
+		'/': { redirect: { to: '/ve', statusCode: 302 } },
+		'/ve': { swr: 120 },
+		'/privacidad': { prerender: true },
+		'/api/rates/**': { cors: false, headers: { 'cache-control': 'no-store' } },
+	},
+
+	runtimeConfig: {
+		// Server-only (NUXT_* env vars override each key).
+		apiBaseUrl: 'https://rates-api.jeaninformatico.com',
+		// Shared secret the SSR pass sends to our own BFF so it skips the captcha gate.
+		internalToken: '',
+		// Seals the "human verified" session cookie (≥ 32 chars).
+		sessionPassword: '',
+		captchaSecretKey: '',
+		recaptchaMinScore: 0.5,
+		public: {
+			siteUrl: 'http://localhost:3000',
+			siteName: 'Tasas de Cambio',
+			// '' disables the captcha gate; 'turnstile' | 'recaptcha'.
+			captchaProvider: '',
+			captchaSiteKey: '',
+			// AdSense publisher id (ca-pub-XXXXXXXXXXXXXXXX). Empty → placeholders.
+			adsenseClient: '',
+			adSlots: {
+				top: '',
+				inFeed: '',
+				bottom: '',
+			},
+			refreshIntervalSeconds: 300,
+		},
+	},
+
+	icon: {
+		serverBundle: { collections: ['lucide'] },
+	},
+
+	typescript: {
+		strict: true,
+	},
+})

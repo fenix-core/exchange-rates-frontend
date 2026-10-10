@@ -1,0 +1,11 @@
+.git
+.github
+.nuxt
+.output
+.data
+node_modules
+coverage
+.env
+.env.*
+!.env.example
+*.md
