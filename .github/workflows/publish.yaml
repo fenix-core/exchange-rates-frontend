@@ -1,10 +1,15 @@
 name: Docker Build & Publish on Release
 
-# Images go to Docker Hub. GHCR is opt-in only (repo variable
-# `PUBLISH_GHCR=true`): this repo is private, so GHCR packages count against
-# the paid GitHub Packages storage quota.
+# Same registry contract as the rest of the ecosystem (exchange-rate-api,
+# optibienestar-360-*): ONE registry, fully configurable through repo variables.
+#   DOCKER_HUB_REGISTRY    login endpoint (default docker.io; e.g. ghcr.io)
+#   DOCKER_HUB_REPOSITORY  image name (default <DOCKER_HUB_USERNAME>/exchange-rates-web;
+#                          for another registry include its host, e.g. ghcr.io/org/name)
+#   DOCKER_HUB_USERNAME    registry user            (variable)
+#   DOCKER_HUB_TOKEN       registry access token    (secret)
 #
-# Tags: `vX.Y.Z` always; `latest` only for non-prerelease releases.
+# Tags (Alpine image, same scheme as the API): `<release tag>-alpine` always,
+# `alpine` only for non-prerelease releases.
 
 on:
   release:
@@ -14,7 +19,6 @@ on:
 env:
   DOCKER_HUB_REGISTRY: ${{ vars.DOCKER_HUB_REGISTRY || 'docker.io' }}
   DOCKER_HUB_REPOSITORY: ${{ vars.DOCKER_HUB_REPOSITORY || format('{0}/exchange-rates-web', vars.DOCKER_HUB_USERNAME) }}
-  GHCR_REPOSITORY: ghcr.io/${{ github.repository_owner }}/exchange-rates-web
 
 jobs:
   # Same checks as every PR (typecheck, unit tests, build).
@@ -22,87 +26,63 @@ jobs:
     name: CI
     uses: ./.github/workflows/ci.yaml
 
-  push-image:
-    name: Build and push image
+  # Check secrets to push the image to the configured registry
+  check-secrets-dhr:
+    name: Check if container registry information was set on secrets
     needs:
       - ci
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+    steps:
+      - name: Check registry variables and secret
+        env:
+          DOCKER_HUB_USERNAME: ${{ vars.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+        run: |
+          if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
+            echo "Registry ${DOCKER_HUB_REGISTRY} configured, image ${DOCKER_HUB_REPOSITORY}"
+          else
+            # Fail instead of skipping: a release must never end green without an image (ADR 0014).
+            echo "::error::Container registry not configured: set the DOCKER_HUB_USERNAME variable and the DOCKER_HUB_TOKEN secret."
+            exit 1
+          fi
+
+  push-alpine-image-dhr:
+    name: Build and push Docker Alpine image
+    needs:
+      - check-secrets-dhr
+    runs-on: ubuntu-latest
 
     steps:
       - name: Check out the repo
         uses: actions/checkout@v6
 
-      - name: Resolve target registries
-        id: registries
-        env:
-          DOCKER_HUB_USERNAME: ${{ vars.DOCKER_HUB_USERNAME }}
-          DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
-          PUBLISH_GHCR: ${{ vars.PUBLISH_GHCR }}
-        run: |
-          docker_hub=false
-          ghcr=false
-          if [[ -n "${DOCKER_HUB_USERNAME}" && -n "${DOCKER_HUB_TOKEN}" ]]; then
-            docker_hub=true
-          fi
-          if [[ "${PUBLISH_GHCR}" == "true" ]]; then
-            ghcr=true
-          fi
-          if [[ "${docker_hub}" == "false" && "${ghcr}" == "false" ]]; then
-            echo "::error::No registry configured: set the DOCKER_HUB_USERNAME variable and DOCKER_HUB_TOKEN secret (or PUBLISH_GHCR=true)."
-            exit 1
-          fi
-          {
-            echo "docker_hub=${docker_hub}"
-            echo "ghcr=${ghcr}"
-            echo "images<<EOF"
-            if [[ "${docker_hub}" == "true" ]]; then
-              # Bare `user/name` = Docker Hub; DOCKER_HUB_REGISTRY is only the login
-              # endpoint (may be a URL like https://index.docker.io/v1/).
-              echo "${DOCKER_HUB_REPOSITORY}"
-            fi
-            if [[ "${ghcr}" == "true" ]]; then
-              echo "${GHCR_REPOSITORY}"
-            fi
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-          echo "Docker Hub: ${docker_hub} (${DOCKER_HUB_REPOSITORY}) · GHCR: ${ghcr}"
+      - name: Push to docker repository
+        run: echo "Pushing to Docker repository ${{ env.DOCKER_HUB_REPOSITORY }} alpine"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Login to GHCR
-        if: steps.registries.outputs.ghcr == 'true'
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Login to Docker Hub
-        if: steps.registries.outputs.docker_hub == 'true'
+      - name: Login to container registry
         uses: docker/login-action@v4
         with:
           registry: ${{ env.DOCKER_HUB_REGISTRY }}
           username: ${{ vars.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_TOKEN }}
 
-      - name: Docker metadata
+      - name: Docker metadata (Alpine)
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ steps.registries.outputs.images }}
+          images: ${{ env.DOCKER_HUB_REPOSITORY }}
           flavor: |
             latest=false
           tags: |
-            type=ref,event=tag
-            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
+            type=ref,event=tag,suffix=-alpine
+            type=raw,value=alpine,enable=${{ !github.event.release.prerelease }}
 
       # linux/amd64 covers the Contabo VPS and Docker Desktop. Add
       # `linux/arm64` here (same job, multi-arch manifest) if ARM hosts appear.
-      - name: Build and push Docker image
+      - name: Build and push Docker Alpine image
         uses: docker/build-push-action@v7
         with:
           context: .

@@ -40,18 +40,20 @@ shared/utils/catalog.ts       countries, providers and currency aliases
 
 ## Docker image
 
-Publishing a GitHub **Release** (tag `vX.Y.Z`) runs CI and then pushes the image to **Docker Hub**:
+Publishing a GitHub **Release** runs CI and then pushes the image to the configured container registry — same contract as the rest of the ecosystem (`exchange-rate-api`, `optibienestar-360-*`), one registry set by repo variables:
 
-| Registry | Image | When |
-|---|---|---|
-| Docker Hub | `<DOCKER_HUB_USERNAME>/exchange-rates-web:vX.Y.Z` (+ `latest`) | Default. Needs the `DOCKER_HUB_USERNAME` repo variable and `DOCKER_HUB_TOKEN` secret (optional `DOCKER_HUB_REPOSITORY` to override the name) |
-| GHCR | `ghcr.io/fenix-core/exchange-rates-web:vX.Y.Z` (+ `latest`) | Opt-in only, repo variable `PUBLISH_GHCR=true` — private repos pay for GitHub Packages storage |
+| Name | Kind | Default | Purpose |
+|---|---|---|---|
+| `DOCKER_HUB_REGISTRY` | variable | `docker.io` | Login endpoint (e.g. `ghcr.io` for GitHub's registry) |
+| `DOCKER_HUB_REPOSITORY` | variable | `<DOCKER_HUB_USERNAME>/exchange-rates-web` | Image name; include the host for registries other than Docker Hub (`ghcr.io/fenix-core/exchange-rates-web`) |
+| `DOCKER_HUB_USERNAME` | variable | — | Registry user |
+| `DOCKER_HUB_TOKEN` | secret | — | Registry access token |
 
-The workflow fails if no registry is configured. Prereleases get only the version tag, never `latest`. PRs touching the `Dockerfile` or dependencies build the image without pushing (`docker.yaml`).
+Tags follow the API scheme: `<release tag>-alpine` (e.g. `0.0.001-alpine`) always, plus `alpine` for non-prerelease releases. The workflow fails if the registry is not configured. PRs touching the `Dockerfile` or dependencies build the image without pushing (`docker.yaml`).
 
 ```bash
-gh release create v0.1.0 --generate-notes        # triggers publish.yaml
-docker run --rm -p 3000:3000 --env-file .env <DOCKER_HUB_USERNAME>/exchange-rates-web:v0.1.0
+gh release create 0.0.001 --generate-notes        # triggers publish.yaml
+docker run --rm -p 3000:3000 --env-file .env fenixcoreenterprises/exchange-rates-web:0.0.001-alpine
 ```
 
 ## Ads and captcha
