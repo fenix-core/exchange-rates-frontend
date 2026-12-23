@@ -4,10 +4,10 @@ export function useSave() {
 	const toast = useToast()
 	const saving = ref(false)
 
-	async function save(url: string, body: Record<string, unknown>, success: string): Promise<boolean> {
+	async function save(url: string, body: Record<string, unknown> | undefined, success: string, method: 'PUT' | 'DELETE' = 'PUT'): Promise<boolean> {
 		saving.value = true
 		try {
-			await api(url, { method: 'PUT', body })
+			await api(url, { method, body })
 			toast.add({ title: success, color: 'success' })
 			return true
 		}

@@ -1,8 +1,11 @@
+import type { Action } from './permissions'
+import { isAllowed } from './permissions'
+
 export interface NavLeaf {
 	label: string
 	icon: string
 	to: string
-	permission?: string
+	action?: Action
 }
 
 export interface NavGroup {
@@ -26,7 +29,16 @@ export const NAV: NavEntry[] = [
 		label: 'Facturación',
 		icon: 'i-lucide-credit-card',
 		children: [
-			{ label: 'Planes', icon: 'i-lucide-layers', to: '/plans', permission: 'billing:read' },
+			{ label: 'Planes', icon: 'i-lucide-layers', to: '/plans', action: 'plans:read' },
+		],
+	},
+	{
+		key: 'notifications',
+		label: 'Notificaciones',
+		icon: 'i-lucide-bell',
+		children: [
+			{ label: 'Webhooks', icon: 'i-lucide-webhook', to: '/webhooks', action: 'webhooks:read' },
+			{ label: 'Canales y eventos', icon: 'i-lucide-radio-tower', to: '/notification-policy', action: 'notifications:read' },
 		],
 	},
 	{
@@ -34,15 +46,15 @@ export const NAV: NavEntry[] = [
 		label: 'Seguridad',
 		icon: 'i-lucide-shield',
 		children: [
-			{ label: 'Usuarios', icon: 'i-lucide-users', to: '/users', permission: 'users:read' },
-			{ label: 'Roles', icon: 'i-lucide-key-round', to: '/roles', permission: 'users:read' },
+			{ label: 'Usuarios', icon: 'i-lucide-users', to: '/users', action: 'users:read' },
+			{ label: 'Roles', icon: 'i-lucide-key-round', to: '/roles', action: 'roles:read' },
 		],
 	},
 ]
 
 // Entries the account can open; a group without visible views disappears.
 export function visibleNav(entries: NavEntry[], permissions: string[]): NavEntry[] {
-	const allowed = (leaf: NavLeaf) => !leaf.permission || permissions.includes(leaf.permission)
+	const allowed = (leaf: NavLeaf) => !leaf.action || isAllowed(leaf.action, permissions)
 	return entries.flatMap((entry): NavEntry[] => {
 		if (!isNavGroup(entry)) {
 			return allowed(entry) ? [entry] : []
