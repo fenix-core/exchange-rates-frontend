@@ -1,3 +1,5 @@
+import type { Action } from '~/utils/permissions'
+
 // `$fetch` for the BFF: an expired session sends the user back to the login.
 export function useApi() {
 	const { user } = useAuth()
@@ -15,5 +17,5 @@ export function useApi() {
 
 export function usePermissions() {
 	const { user } = useAuth()
-	return { can: (permission: string) => user.value?.permissions.includes(permission) ?? false }
+	return { can: (action: Action) => isAllowed(action, user.value?.permissions ?? []) }
 }

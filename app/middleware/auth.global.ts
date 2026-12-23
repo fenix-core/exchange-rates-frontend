@@ -17,8 +17,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
 	if (user.value && isPublicPath(to.path)) {
 		return navigateTo(safeRedirect(to.query.redirect))
 	}
-	const { permission } = to.meta
-	if (permission && !user.value?.permissions.includes(permission)) {
+	const { action } = to.meta
+	if (action && !isAllowed(action, user.value?.permissions ?? [])) {
 		return abortNavigation(createError({ statusCode: 403, statusMessage: 'No tienes permiso para ver esta página', fatal: true }))
 	}
 })
