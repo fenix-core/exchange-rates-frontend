@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'auth' })
 useHead({ title: 'Iniciar sesión' })
 
 const route = useRoute()
@@ -32,29 +33,24 @@ async function submit() {
 </script>
 
 <template>
-	<main class="flex min-h-dvh items-center justify-center px-4">
-		<UCard class="w-full max-w-sm">
-			<template #header>
-				<h1 class="text-lg font-semibold">
-					Iniciar sesión
-				</h1>
-				<p class="text-sm text-muted">
-					Gestión de Tasas de Cambio
-				</p>
-			</template>
-
-			<form class="space-y-4" @submit.prevent="submit">
-				<UAlert v-if="errorMessage" color="error" variant="subtle" role="alert" :description="errorMessage" />
-				<UFormField label="Correo electrónico" name="email">
-					<UInput v-model="credentials.email" type="email" autocomplete="username" required autofocus class="w-full" />
-				</UFormField>
-				<UFormField label="Contraseña" name="password">
-					<UInput v-model="credentials.password" type="password" autocomplete="current-password" required class="w-full" />
-				</UFormField>
-				<UButton type="submit" block :loading="submitting">
-					Entrar
-				</UButton>
-			</form>
-		</UCard>
-	</main>
+	<div>
+		<h1 class="text-2xl font-extrabold text-highlighted">
+			Iniciar sesión
+		</h1>
+		<p class="mb-8 mt-1 text-sm text-muted">
+			Ingresa con tu cuenta de gestión.
+		</p>
+		<form class="space-y-5" @submit.prevent="submit">
+			<UAlert v-if="errorMessage" color="error" variant="subtle" role="alert" :description="errorMessage" />
+			<UFormField label="Correo electrónico" name="email">
+				<UInput v-model="credentials.email" type="email" autocomplete="username" required autofocus size="lg" icon="i-lucide-mail" class="w-full" />
+			</UFormField>
+			<UFormField label="Contraseña" name="password">
+				<UInput v-model="credentials.password" type="password" autocomplete="current-password" required size="lg" icon="i-lucide-lock" class="w-full" />
+			</UFormField>
+			<UButton type="submit" block size="lg" :loading="submitting">
+				Entrar
+			</UButton>
+		</form>
+	</div>
 </template>

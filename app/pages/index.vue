@@ -1,51 +1,37 @@
 <script setup lang="ts">
 useHead({ title: 'Inicio' })
 
-const { user, logout } = useAuth()
-const errorMessage = ref('')
-
-async function signOut() {
-	errorMessage.value = ''
-	try {
-		await logout()
-		await navigateTo('/login')
-	}
-	catch {
-		errorMessage.value = 'No se pudo cerrar la sesión. Intenta de nuevo.'
-	}
-}
+const { user } = useAuth()
+const modules = computed(() => visibleNav(NAV, user.value?.permissions ?? []).filter(isNavGroup))
 </script>
 
 <template>
-	<main class="mx-auto max-w-3xl space-y-6 px-4 py-8">
-		<header class="flex flex-wrap items-center justify-between gap-4">
-			<div>
-				<h1 class="text-xl font-semibold">
-					Gestión de Tasas de Cambio
-				</h1>
-				<p class="text-sm text-muted">
-					{{ user?.email }}
-				</p>
+	<div class="space-y-6">
+		<PageHeader title="Inicio" description="Accesos disponibles para tu cuenta." />
+		<UAlert
+			v-if="!modules.length"
+			color="neutral"
+			variant="subtle"
+			icon="i-lucide-info"
+			description="Tu cuenta no tiene acceso a ningún módulo de gestión. Pide a un administrador que te asigne un rol."
+		/>
+		<section v-for="group in modules" :key="group.key">
+			<h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-dimmed">
+				{{ group.label }}
+			</h2>
+			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				<NuxtLink
+					v-for="view in group.children"
+					:key="view.to"
+					:to="view.to"
+					class="flex items-center gap-4 rounded-2xl border border-default bg-default p-5 font-semibold transition-colors hover:border-primary"
+				>
+					<span class="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+						<UIcon :name="view.icon" class="size-5" />
+					</span>
+					{{ view.label }}
+				</NuxtLink>
 			</div>
-			<UButton color="neutral" variant="subtle" icon="i-lucide-log-out" @click="signOut">
-				Cerrar sesión
-			</UButton>
-		</header>
-		<UAlert v-if="errorMessage" color="error" variant="subtle" role="alert" :description="errorMessage" />
-		<UCard>
-			<template v-if="user?.permissions.length">
-				<h2 class="mb-3 font-medium">
-					Permisos de tu cuenta
-				</h2>
-				<div class="flex flex-wrap gap-2">
-					<UBadge v-for="permission in user.permissions" :key="permission" color="neutral" variant="subtle">
-						{{ permission }}
-					</UBadge>
-				</div>
-			</template>
-			<p v-else class="text-muted">
-				Tu cuenta no tiene permisos de administración.
-			</p>
-		</UCard>
-	</main>
+		</section>
+	</div>
 </template>

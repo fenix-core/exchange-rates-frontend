@@ -6,8 +6,11 @@ export interface TokenPair {
 	refresh_token: string
 }
 
+export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
+
 interface ApiRequest {
-	method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+	method?: ApiMethod
+	query?: Record<string, unknown>
 	body?: Record<string, unknown>
 	accessToken?: string
 }
@@ -26,6 +29,7 @@ export async function callApi<T>(event: H3Event, path: string, request: ApiReque
 	return await $fetch<T>(path, {
 		baseURL: useRuntimeConfig(event).apiBaseUrl,
 		method: request.method ?? 'GET',
+		query: request.query,
 		body: request.body,
 		headers,
 		timeout: 10_000,
