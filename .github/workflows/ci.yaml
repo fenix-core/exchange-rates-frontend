@@ -1,4 +1,4 @@
-name: Web Continuous Integration
+name: Frontend Continuous Integration
 
 on:
   push:

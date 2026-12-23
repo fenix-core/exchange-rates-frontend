@@ -1,31 +1,11 @@
 <script setup lang="ts">
-const config = useRuntimeConfig().public
-
 useHead({
-	titleTemplate: title => (title ? `${title} · ${config.siteName}` : config.siteName),
-	// AdSense: the loader script and account meta must be in the server HTML
-	// so Google can verify the site; nothing is injected when unconfigured.
-	meta: config.adsenseClient ? [{ name: 'google-adsense-account', content: config.adsenseClient }] : [],
-	script: config.adsenseClient
-		? [{
-				src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${config.adsenseClient}`,
-				async: true,
-				crossorigin: 'anonymous',
-			}]
-		: [],
+	titleTemplate: title => (title ? `${title} · Gestión de Tasas` : 'Gestión de Tasas'),
 })
 </script>
 
 <template>
-	<UApp :toaster="null">
-		<div class="flex min-h-dvh flex-col">
-			<AppHeader />
-			<main class="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 sm:px-6">
-				<NuxtPage />
-			</main>
-			<AppFooter />
-		</div>
-		<CalculatorButton />
-		<CaptchaGate />
+	<UApp>
+		<NuxtPage />
 	</UApp>
 </template>

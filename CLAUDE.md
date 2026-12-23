@@ -1,19 +1,21 @@
-# exchange-rates-web
+# exchange-rates-frontend
 
-Frontend Nuxt 4 (SSR + SPA) de la Fase 2 del ecosistema `exchange-rates-api`. Plan global y checklist viven en el repo de la API: `../exchange-rates-api/.ai/ROADMAP.md` y `../exchange-rates-api/.ai/checklists/fase-2-web-frontend-ads.md`.
+App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y administración. El portal público vive en `../exchange-rates-web`; el plan global, en `../exchange-rates-api/.ai/`.
 
 ## Convenciones
 
 - Mismas que la API (ADR 0009/0011/0012 allá): código e identificadores en **inglés**, docs en `.ai/` en **español**, textos de UI en español.
-- **Nunca commits directos a `main`**: rama tipada (`feature/`, `fix/`, `chore/`…) + PR. Activar el hook: `git config core.hooksPath .githooks`.
-- **Montos:** siempre `Decimal` (`app/utils/decimal.ts`), nunca `number`/`parseFloat`.
-- El navegador **no** llama a la API: todo pasa por el BFF (`server/api/rates/**`), que solo acepta pares de `shared/utils/catalog.ts`.
-- Ads y captcha se activan solo por `.env`; el sitio debe funcionar sin ellos.
+- **Nunca commits directos a `main`**: rama tipada (`feature/`, `fix/`, `chore/`…) + PR. Activar el hook: `git config core.hooksPath .githooks`. Sin `Co-Authored-By`.
+- **Solo es público lo listado en `app/utils/navigation.ts`** (hoy, el login).
+- El navegador **no** llama a la API: todo pasa por el BFF (`server/api/`). Los tokens nunca llegan a JavaScript.
+- **Ningún recurso de terceros** en el navegador (scripts, fuentes, analítica); la CSP está en `config/security-headers.ts`.
+- La autorización la decide la API; ocultar un botón no es un control de acceso. Nunca usar `ADMIN_API_TOKEN` aquí.
+- **Montos:** nunca `number`/`parseFloat`; llegan como string y se operan con decimales.
 - Licencia BUSL-1.1: **nunca** incorporar dependencias GPL/AGPL.
 
 ## Decisiones
 
-- [ADR 0001 — Nuxt 4 SSR + BFF](.ai/decisions/0001-nuxt-ssr.md)
+- [ADR 0002 — App de gestión](.ai/decisions/0002-management-app.md) (reemplaza a la [0001](.ai/decisions/0001-nuxt-ssr.md))
 
 ## Verificación
 

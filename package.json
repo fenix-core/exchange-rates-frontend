@@ -1,5 +1,5 @@
 {
-  "name": "exchange-rates-web",
+  "name": "exchange-rates-frontend",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -15,7 +15,6 @@
   "dependencies": {
     "@iconify-json/lucide": "^1.2.0",
     "@nuxt/ui": "^4.11.3",
-    "decimal.js-light": "^2.5.1",
     "nuxt": "^4.6.1",
     "vue": "^3.5.0"
   },
