@@ -1,9 +1,12 @@
-// Universal rendering: pages are server-rendered (SEO, fast first paint) and
-// then hydrate into an SPA. Rate pages use stale-while-revalidate so the
-// upstream API is hit at most once per window regardless of traffic.
+import { securityHeaders } from './config/security-headers'
+
+// Client-rendered management app (no SEO). The Nitro server is the BFF between
+// the browser and exchange-rates-api. See .ai/decisions/0002.
 export default defineNuxtConfig({
 	compatibilityDate: '2026-10-01',
 	devtools: { enabled: true },
+
+	ssr: false,
 
 	modules: ['@nuxt/ui'],
 
@@ -18,41 +21,30 @@ export default defineNuxtConfig({
 	},
 
 	routeRules: {
-		// Single country for now; `/` becomes a real landing once there are more.
-		'/': { redirect: { to: '/ve', statusCode: 302 } },
-		'/ve': { swr: 120 },
-		'/privacidad': { prerender: true },
-		'/api/rates/**': { cors: false, headers: { 'cache-control': 'no-store' } },
+		'/api/**': { headers: { 'cache-control': 'no-store' } },
+	},
+
+	// Production only: the CSP would get in the way of dev tooling.
+	$production: {
+		routeRules: {
+			'/**': { headers: securityHeaders },
+		},
 	},
 
 	runtimeConfig: {
 		// Server-only (NUXT_* env vars override each key).
 		apiBaseUrl: 'https://rates-api.jeaninformatico.com',
-		// Shared secret the SSR pass sends to our own BFF so it skips the captcha gate.
-		internalToken: '',
-		// Seals the "human verified" session cookie (≥ 32 chars).
+		// Seals the session cookie (≥ 32 chars). Required to sign in.
 		sessionPassword: '',
-		captchaSecretKey: '',
-		recaptchaMinScore: 0.5,
-		public: {
-			siteUrl: 'http://localhost:3000',
-			siteName: 'Tasas de Cambio',
-			// '' disables the captcha gate; 'turnstile' | 'recaptcha'.
-			captchaProvider: '',
-			captchaSiteKey: '',
-			// AdSense publisher id (ca-pub-XXXXXXXXXXXXXXXX). Empty → placeholders.
-			adsenseClient: '',
-			adSlots: {
-				top: '',
-				inFeed: '',
-				bottom: '',
-			},
-			refreshIntervalSeconds: 300,
-		},
 	},
 
 	icon: {
 		serverBundle: { collections: ['lucide'] },
+	},
+
+	// System fonts: nothing is downloaded from font providers.
+	ui: {
+		fonts: false,
 	},
 
 	typescript: {

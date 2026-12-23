@@ -1,8 +1,10 @@
-# exchange-rates-web
+# exchange-rates-frontend
 
-Web frontend for [exchange-rates-api](https://github.com/fenix-core/exchange-rate-api): today's rates per country (Venezuela first: BCV, Binance P2P, dollar average), the official/parallel gap, and a mixed-currency calculator (`100$ + 1000Bs` → `101 $ = 101.000,00 Bs`). Monetized with AdSense and protected by a captcha gate.
+Management app for [exchange-rates-api](https://github.com/fenix-core/exchange-rate-api). Sign-in is its only public page; the public site lives in [exchange-rates-web](https://github.com/fenix-core/exchange-rates-web).
 
-Built with Nuxt 4 (SSR + SPA hydration) and Nuxt UI. Decision record: [`.ai/decisions/0001-nuxt-ssr.md`](.ai/decisions/0001-nuxt-ssr.md).
+Built with Nuxt 4 (client-rendered, plus a Nitro server as BFF) and Nuxt UI. Decision record: [`.ai/decisions/0002-management-app.md`](.ai/decisions/0002-management-app.md).
+
+**Status:** sign-in, sign-out and a home page listing the account's staff permissions. No management screens yet.
 
 ## Setup
 
@@ -10,60 +12,30 @@ Built with Nuxt 4 (SSR + SPA hydration) and Nuxt UI. Decision record: [`.ai/deci
 nvm use                               # Node 22.23 (.nvmrc)
 git config core.hooksPath .githooks   # blocks direct pushes to main
 pnpm install
-cp .env.example .env                  # everything optional for local dev
+cp .env.example .env                  # set NUXT_SESSION_PASSWORD
 pnpm dev                              # http://localhost:3000
 ```
 
 | Command | What |
 |---|---|
 | `pnpm dev` | Dev server with HMR |
-| `pnpm test` | Unit tests (calculator, number parsing, formatting) |
+| `pnpm test` | Unit tests |
 | `pnpm typecheck` | `vue-tsc` over app + server |
 | `pnpm build` | Production build → `.output/` |
-| `docker build -t exchange-rates-web .` | Runtime image (`node .output/server/index.mjs`, port 3000) |
+| `docker build -t exchange-rates-frontend .` | Runtime image (port 3000, `GET /health`) |
 
-## Layout
-
-```
-app/
-  pages/[country]/index.vue   rates dashboard (SSR, swr 120s)
-  pages/privacidad.vue        privacy policy (required by AdSense)
-  components/                 RateCard, GapCard, Calculator*, AdSlot, CaptchaGate
-  composables/useCountryRates all providers of a country via the BFF
-  utils/calculator.ts         expression parser/evaluator (Decimal, no floats)
-server/
-  api/rates/[country]/[provider].get.ts   BFF proxy, catalogued pairs only, cached 60s
-  api/captcha/{status,verify}             human-session cookie
-  routes/{ads.txt,robots.txt,sitemap.xml} generated from runtime config
-shared/utils/catalog.ts       countries, providers and currency aliases
-```
+Production needs HTTPS: the session cookie is `Secure`. Run a single replica (see the ADR).
 
 ## Docker image
 
-Publishing a GitHub **Release** runs CI and then pushes the image to the configured container registry — same contract as the rest of the ecosystem (`exchange-rate-api`, `optibienestar-360-*`), one registry set by repo variables:
+Publishing a GitHub **Release** runs CI and pushes `<release tag>-alpine` (plus `alpine` for non-prereleases). Same contract as `exchange-rates-web`:
 
-| Name | Kind | Default | Purpose |
-|---|---|---|---|
-| `DOCKER_HUB_REGISTRY` | variable | `docker.io` | Login endpoint (e.g. `ghcr.io` for GitHub's registry) |
-| `DOCKER_HUB_REPOSITORY` | variable | `<DOCKER_HUB_USERNAME>/exchange-rates-web` | Image name; include the host for registries other than Docker Hub (`ghcr.io/fenix-core/exchange-rates-web`) |
-| `DOCKER_HUB_USERNAME` | variable | — | Registry user |
-| `DOCKER_HUB_TOKEN` | secret | — | Registry access token |
-
-Tags follow the API scheme: `<release tag>-alpine` (e.g. `0.0.001-alpine`) always, plus `alpine` for non-prerelease releases. The workflow fails if the registry is not configured. PRs touching the `Dockerfile` or dependencies build the image without pushing (`docker.yaml`).
-
-```bash
-gh release create 0.0.001 --generate-notes        # triggers publish.yaml
-docker run --rm -p 3000:3000 --env-file .env fenixcoreenterprises/exchange-rates-web:0.0.001-alpine
-```
-
-## Ads and captcha
-
-Both are off until configured (see `.env.example`):
-
-- **AdSense:** set `NUXT_PUBLIC_ADSENSE_CLIENT` and the slot ids. `/ads.txt` is generated from the client id. In dev, empty slots show dashed placeholders.
-- **Captcha:** `NUXT_PUBLIC_CAPTCHA_PROVIDER=turnstile` (recommended, free) or `recaptcha` (v3). Requires site key, secret key, `NUXT_SESSION_PASSWORD` and `NUXT_INTERNAL_TOKEN`. Visitors solve it once per 6 h (mostly invisible); SSR authenticates with the internal token.
-
-The browser never calls the API directly (everything goes through the BFF), so the API's `ALLOWED_ORIGINS` does not need the web origin.
+| Name | Kind | Default |
+|---|---|---|
+| `DOCKER_HUB_REGISTRY` | variable | `docker.io` |
+| `DOCKER_HUB_REPOSITORY` | variable | `<DOCKER_HUB_USERNAME>/exchange-rates-frontend` |
+| `DOCKER_HUB_USERNAME` | variable | — (required) |
+| `DOCKER_HUB_TOKEN` | secret | — (required) |
 
 ## License
 

@@ -3,7 +3,7 @@ name: Docker Build & Publish on Release
 # Same registry contract as the rest of the ecosystem (exchange-rate-api,
 # optibienestar-360-*): ONE registry, fully configurable through repo variables.
 #   DOCKER_HUB_REGISTRY    login endpoint (default docker.io; e.g. ghcr.io)
-#   DOCKER_HUB_REPOSITORY  image name (default <DOCKER_HUB_USERNAME>/exchange-rates-web;
+#   DOCKER_HUB_REPOSITORY  image name (default <DOCKER_HUB_USERNAME>/exchange-rates-frontend;
 #                          for another registry include its host, e.g. ghcr.io/org/name)
 #   DOCKER_HUB_USERNAME    registry user            (variable)
 #   DOCKER_HUB_TOKEN       registry access token    (secret)
@@ -18,7 +18,7 @@ on:
 
 env:
   DOCKER_HUB_REGISTRY: ${{ vars.DOCKER_HUB_REGISTRY || 'docker.io' }}
-  DOCKER_HUB_REPOSITORY: ${{ vars.DOCKER_HUB_REPOSITORY || format('{0}/exchange-rates-web', vars.DOCKER_HUB_USERNAME) }}
+  DOCKER_HUB_REPOSITORY: ${{ vars.DOCKER_HUB_REPOSITORY || format('{0}/exchange-rates-frontend', vars.DOCKER_HUB_USERNAME) }}
 
 jobs:
   # Same checks as every PR (typecheck, unit tests, build).

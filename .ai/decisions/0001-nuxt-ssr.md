@@ -1,6 +1,6 @@
 # ADR 0001 — Nuxt 4 (SSR + SPA) para el frontend web
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por [ADR 0002](0002-management-app.md) en este repo; sigue vigente en `exchange-rates-web`
 - **Fecha:** 2026-10-10
 - **Contexto de origen:** ROADMAP de `exchange-rates-api`, Fase 2 — tarea "Decisión Next.js vs Leptos (ADR en el repo nuevo)".
 
