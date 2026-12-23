@@ -40,6 +40,8 @@ export default defineNuxtConfig({
 
 	icon: {
 		serverBundle: { collections: ['lucide'] },
+		// Ship the icons used by the app in the JS bundle; `.ts` covers the menu.
+		clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}'] } },
 	},
 
 	// System fonts: nothing is downloaded from font providers.

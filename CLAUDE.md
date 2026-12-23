@@ -7,6 +7,7 @@ App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y admini
 - Mismas que la API (ADR 0009/0011/0012 allá): código e identificadores en **inglés**, docs en `.ai/` en **español**, textos de UI en español.
 - **Nunca commits directos a `main`**: rama tipada (`feature/`, `fix/`, `chore/`…) + PR. Activar el hook: `git config core.hooksPath .githooks`. Sin `Co-Authored-By`.
 - **Solo es público lo listado en `app/utils/navigation.ts`** (hoy, el login).
+- **Nueva pantalla:** página con `definePageMeta({ permission })`, entrada en `app/utils/nav.ts` (el menú se filtra por permisos) y datos con `useApi()` contra `/api/admin/**`, que el BFF reenvía a `/admin/**` de la API. La distribución sigue a `optibienestar-360-frontend`: menú lateral por módulos, cabecera fija y tarjetas.
 - El navegador **no** llama a la API: todo pasa por el BFF (`server/api/`). Los tokens nunca llegan a JavaScript.
 - **Ningún recurso de terceros** en el navegador (scripts, fuentes, analítica); la CSP está en `config/security-headers.ts`.
 - La autorización la decide la API; ocultar un botón no es un control de acceso. Nunca usar `ADMIN_API_TOKEN` aquí.

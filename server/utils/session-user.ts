@@ -3,10 +3,10 @@ import type { SessionUser } from '#shared/types/auth'
 
 export async function fetchSessionUser(event: H3Event, accessToken: string): Promise<SessionUser> {
 	const [profile, permissions] = await Promise.all([
-		callApi<{ email: string }>(event, '/me', { accessToken }),
+		callApi<{ id: string, email: string }>(event, '/me', { accessToken }),
 		fetchPermissions(event, accessToken),
 	])
-	return { email: profile.email, permissions }
+	return { id: profile.id, email: profile.email, permissions }
 }
 
 async function fetchPermissions(event: H3Event, accessToken: string): Promise<string[]> {
