@@ -1,4 +1,4 @@
-// Response shapes of the API's `/admin/users` and `/admin/roles`.
+// Response shapes of the API's `/admin/users`, `/admin/roles` and `/admin/plans`.
 export type UserStatus = 'active' | 'suspended' | 'banned' | 'deleted' | 'pending_verification'
 
 export interface AdminUser {
@@ -22,7 +22,28 @@ export interface AdminUserDetail {
 	last_login_at: string | null
 	created_at: string
 	staff_roles: string[]
+	limits: UserLimits | null
 	api_keys: unknown[]
+}
+
+// Quotas are requests per period; `null` means unlimited.
+export interface Plan {
+	code: string
+	name: string
+	daily_quota: number | null
+	monthly_quota: number | null
+	trial_days: number
+	is_default: boolean
+	price_usd: string | null
+}
+
+// Effective limits: the user's own value or, without one, the plan's.
+export interface UserLimits {
+	plan_code: string | null
+	plan_name: string | null
+	daily_quota: number | null
+	monthly_quota: number | null
+	trial_ends_at: string | null
 }
 
 export interface StaffRole {
