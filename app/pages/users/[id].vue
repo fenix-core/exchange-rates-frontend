@@ -5,7 +5,6 @@ definePageMeta({ permission: 'users:read' })
 
 const route = useRoute('users-id')
 const api = useApi()
-const toast = useToast()
 const { user: me } = useAuth()
 const { can } = usePermissions()
 
@@ -32,22 +31,13 @@ watch(account, (value) => {
 const rolesChanged = computed(() =>
 	[...selectedRoles.value].sort().join() !== [...account.value?.staff_roles ?? []].sort().join())
 
-const saving = ref(false)
+const { saving, save: saveChange } = useSave()
 async function save(path: string, body: Record<string, unknown>, success: string) {
-	saving.value = true
-	try {
-		await api(`${url}/${path}`, { method: 'PUT', body })
-		toast.add({ title: success, color: 'success' })
+	const saved = await saveChange(`${url}/${path}`, body, success)
+	if (saved) {
 		await refresh()
-		return true
 	}
-	catch {
-		toast.add({ title: 'No se pudo guardar el cambio. Intenta de nuevo.', color: 'error' })
-		return false
-	}
-	finally {
-		saving.value = false
-	}
+	return saved
 }
 
 const STATUS_ACTIONS: { status: UserStatus, label: string, icon: string, color: 'success' | 'warning' | 'error', warning?: string }[] = [
@@ -139,6 +129,8 @@ function toggleRole(code: string, checked: boolean) {
 					</div>
 				</dl>
 			</section>
+
+			<UserLimitsCard v-if="account.limits" :user-id="account.id" :limits="account.limits" @saved="refresh()" />
 
 			<section class="overflow-hidden rounded-2xl border border-default bg-default">
 				<div class="flex flex-wrap items-center justify-between gap-4 border-b border-default px-6 py-4">
