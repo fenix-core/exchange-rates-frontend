@@ -56,6 +56,12 @@ export function toggled(list: string[], item: string, on: boolean): string[] {
 	return on ? [...new Set([...list, item])] : list.filter(entry => entry !== item)
 }
 
+// Events to send to the API, where an empty list means every event, including
+// the ones added later. Selecting them all must keep that meaning.
+export function eventsFilter(selected: string[]): string[] {
+	return Object.keys(EVENT_TEXTS).every(event => selected.includes(event)) ? [] : selected
+}
+
 // Problem code of an API rejection, as forwarded by the BFF.
 export function apiProblemCode(error: unknown): string | undefined {
 	return (error as { data?: { data?: { problem?: string } } } | null)?.data?.data?.problem

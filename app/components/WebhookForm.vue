@@ -10,11 +10,11 @@ const saving = ref(false)
 const errorMessage = ref('')
 // Shown only once: the API never returns it again.
 const secret = ref('')
-const form = reactive({ name: '', url: '', events: [] as string[], providers: '', currencies: '' })
+const form = reactive({ name: '', url: '', events: Object.keys(EVENT_TEXTS), providers: '', currencies: '' })
 
 watch(open, (isOpen) => {
 	if (isOpen) {
-		Object.assign(form, { name: '', url: '', events: [], providers: '', currencies: '' })
+		Object.assign(form, { name: '', url: '', events: Object.keys(EVENT_TEXTS), providers: '', currencies: '' })
 		errorMessage.value = ''
 	}
 	else {
@@ -34,6 +34,9 @@ function validate(): string {
 	if (!isWebhookUrl(form.url)) {
 		return 'La URL debe empezar por https:// y no incluir usuario ni contraseña.'
 	}
+	if (!form.events.length) {
+		return 'Activa al menos un evento.'
+	}
 	if ([form.providers, form.currencies].some(text => parseCodes(text).length > MAX_FILTER_ITEMS)) {
 		return `Cada filtro admite ${MAX_FILTER_ITEMS} códigos como máximo.`
 	}
@@ -52,7 +55,7 @@ async function submit() {
 			body: {
 				name: form.name.trim(),
 				url: form.url.trim(),
-				events: form.events,
+				events: eventsFilter(form.events),
 				providers: parseCodes(form.providers),
 				currencies: parseCodes(form.currencies),
 			},
@@ -109,7 +112,7 @@ async function copySecret() {
 				</UFormField>
 				<fieldset class="space-y-2">
 					<legend class="mb-2 text-sm font-medium">
-						Eventos <span class="font-normal text-muted">(todos apagados = se envían todos)</span>
+						Eventos
 					</legend>
 					<USwitch
 						v-for="(texts, event) in EVENT_TEXTS"
@@ -118,6 +121,9 @@ async function copySecret() {
 						:label="texts.label"
 						@update:model-value="checked => form.events = toggled(form.events, event, checked)"
 					/>
+					<p class="text-sm text-muted">
+						Con todos activados también recibirá los eventos que se agreguen más adelante.
+					</p>
 				</fieldset>
 				<UFormField label="Proveedores" name="providers" help="Códigos separados por comas, como ve_bcv. Vacío = todos. La API no avisa si un código no existe.">
 					<UInput v-model="form.providers" class="w-full" />
