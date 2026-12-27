@@ -16,7 +16,7 @@ const usesNull = computed({
 		<legend class="text-sm font-medium text-highlighted">
 			{{ label }}
 		</legend>
-		<UCheckbox v-model="usesNull" :label="nullLabel" />
+		<USwitch v-model="usesNull" :label="nullLabel" />
 		<UInputNumber
 			v-if="model !== null"
 			:model-value="model"
