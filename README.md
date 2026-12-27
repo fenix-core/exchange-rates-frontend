@@ -1,6 +1,6 @@
 # exchange-rates-frontend
 
-Management app for [exchange-rates-api](https://github.com/fenix-core/exchange-rate-api). Sign-in is its only public page; the public site lives in [exchange-rates-web](https://github.com/fenix-core/exchange-rates-web).
+Management app for [exchange-rates-api](https://github.com/fenix-core/exchange-rates-api). Sign-in is its only public page; the public site lives in [exchange-rates-web](https://github.com/fenix-core/exchange-rates-web).
 
 Built with Nuxt 4 (client-rendered, plus a Nitro server as BFF) and Nuxt UI. Decision record: [`.ai/decisions/0002-management-app.md`](.ai/decisions/0002-management-app.md).
 
