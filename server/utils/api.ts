@@ -13,6 +13,7 @@ interface ApiRequest {
 	query?: Record<string, unknown>
 	body?: Record<string, unknown>
 	accessToken?: string
+	timeoutMs?: number
 }
 
 // Calls exchange-rates-api. X-Forwarded-For is passed on untouched so the API's
@@ -32,7 +33,7 @@ export async function callApi<T>(event: H3Event, path: string, request: ApiReque
 		query: request.query,
 		body: request.body,
 		headers,
-		timeout: 10_000,
+		timeout: request.timeoutMs ?? 10_000,
 		retry: 0,
 	}) as T
 }
@@ -40,6 +41,12 @@ export async function callApi<T>(event: H3Event, path: string, request: ApiReque
 // HTTP status answered by the API, or undefined when it could not be reached.
 export function apiStatus(error: unknown): number | undefined {
 	return (error as { response?: { status?: number } } | null)?.response?.status
+}
+
+// Last segment of the problem `type` URI, such as `invalid-body`.
+export function apiProblem(error: unknown): string | undefined {
+	const type = (error as { data?: { type?: unknown } } | null)?.data?.type
+	return typeof type === 'string' ? type.split('/').pop() : undefined
 }
 
 export function apiUnavailable() {

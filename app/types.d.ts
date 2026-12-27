@@ -1,14 +1,14 @@
+import type { Action } from './utils/permissions'
+
 declare module '#app' {
 	interface PageMeta {
-		// Staff permission needed to open the page.
-		permission?: string
+		// What the account must be allowed to do to open the page.
+		action?: Action
 	}
 }
 
 declare module 'vue-router' {
 	interface RouteMeta {
-		permission?: string
+		action?: Action
 	}
 }
-
-export {}

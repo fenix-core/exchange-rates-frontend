@@ -2,6 +2,9 @@ import type { ApiMethod } from '../../utils/api'
 import { adminApiPath } from '../../utils/admin-path'
 
 const METHODS_WITH_BODY = ['POST', 'PUT']
+// A webhook test waits for the receiver, up to the API's own webhook timeout.
+const WEBHOOK_TEST_PATH = /^\/admin\/webhooks\/\d+\/test$/
+const WEBHOOK_TEST_TIMEOUT_MS = 30_000
 const METHODS = ['GET', 'DELETE', ...METHODS_WITH_BODY]
 
 // Forwards `/api/admin/**` to the API's `/admin/**` with the session's token.
@@ -21,6 +24,7 @@ export default defineEventHandler(async (event) => {
 			query: getQuery(event),
 			body: METHODS_WITH_BODY.includes(event.method) ? await readBody(event) : undefined,
 			accessToken,
+			timeoutMs: WEBHOOK_TEST_PATH.test(path) ? WEBHOOK_TEST_TIMEOUT_MS : undefined,
 		})
 	}
 	catch (error) {
@@ -30,7 +34,7 @@ export default defineEventHandler(async (event) => {
 			throw createError({ statusCode: 401, statusMessage: 'Session expired' })
 		}
 		if (status && status >= 400 && status < 500) {
-			throw createError({ statusCode: status, statusMessage: 'Request rejected by the API' })
+			throw createError({ statusCode: status, statusMessage: 'Request rejected by the API', data: { problem: apiProblem(error) } })
 		}
 		throw apiUnavailable()
 	}

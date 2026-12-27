@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AdminUser, Page, UserStatus } from '#shared/types/admin'
 
-definePageMeta({ permission: 'users:read' })
+definePageMeta({ action: 'users:read' })
 useHead({ title: 'Usuarios' })
 
 const PAGE_SIZE = 25

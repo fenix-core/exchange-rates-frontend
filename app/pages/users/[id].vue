@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AdminUserDetail, StaffRole, UserStatus } from '#shared/types/admin'
 
-definePageMeta({ permission: 'users:read' })
+definePageMeta({ action: 'users:read' })
 
 const route = useRoute('users-id')
 const api = useApi()
@@ -21,8 +21,8 @@ useHead({ title: () => account.value?.email ?? 'Usuario' })
 
 // The API also rejects changes to one's own status and roles.
 const isSelf = computed(() => account.value?.id === me.value?.id)
-const canChangeStatus = computed(() => can('users:write') && !isSelf.value)
-const canChangeRoles = computed(() => can('roles:write') && !isSelf.value)
+const canChangeStatus = computed(() => can('users:status') && !isSelf.value)
+const canChangeRoles = computed(() => can('users:roles') && !isSelf.value)
 
 const selectedRoles = ref<string[]>([])
 watch(account, (value) => {
