@@ -147,8 +147,32 @@ async function deactivate() {
 				<p v-if="!data?.deliveries.length" class="px-6 py-12 text-center text-sm text-muted">
 					Todavía no hay entregas.
 				</p>
-				<div v-else class="overflow-x-auto">
-					<table class="w-full text-sm">
+				<div v-else>
+					<!-- Small screens: one card per delivery instead of a wide table. -->
+					<ul class="divide-y divide-default text-sm xl:hidden">
+						<li v-for="delivery in data.deliveries" :key="delivery.id" class="space-y-1 px-6 py-4">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<p class="font-medium text-highlighted">
+									{{ eventLabel(delivery.event_type) }}
+								</p>
+								<UBadge :color="DELIVERY_RESULT[delivery.result].color" variant="subtle" size="sm">
+									{{ DELIVERY_RESULT[delivery.result].label }}
+								</UBadge>
+							</div>
+							<p class="text-xs text-muted">
+								{{ formatDateTime(delivery.delivered_at ?? delivery.created_at) }} · Intentos: {{ delivery.attempts }}<template v-if="delivery.last_response_code">
+									· HTTP {{ delivery.last_response_code }}
+								</template>
+							</p>
+							<p v-if="delivery.last_error" class="break-words text-xs text-muted">
+								{{ delivery.last_error }}
+							</p>
+							<p v-if="delivery.result === 'retrying'" class="text-xs text-muted">
+								Próximo: {{ formatDateTime(delivery.next_attempt_at) }}
+							</p>
+						</li>
+					</ul>
+					<table class="hidden w-full text-sm xl:table">
 						<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 							<tr>
 								<th class="px-6 py-3 font-semibold">

@@ -28,8 +28,28 @@ const { data: webhooks, error, refresh } = useAsyncData('webhooks', async () => 
 			<UIcon name="i-lucide-webhook" class="mx-auto mb-2 block size-8 text-dimmed" />
 			Todavía no hay webhooks.
 		</div>
-		<div v-else class="overflow-x-auto rounded-2xl border border-default bg-default">
-			<table class="w-full text-sm">
+		<div v-else class="overflow-hidden rounded-2xl border border-default bg-default">
+			<!-- Small screens: one tappable card per webhook instead of a wide table. -->
+			<ul class="divide-y divide-default text-sm md:hidden">
+				<li v-for="webhook in webhooks" :key="webhook.id">
+					<NuxtLink :to="`/webhooks/${webhook.id}`" class="flex items-center gap-3 px-5 py-4 hover:bg-elevated/50">
+						<div class="min-w-0 flex-1 space-y-1">
+							<p class="break-words font-medium text-highlighted">
+								{{ webhook.name }}
+							</p>
+							<p class="break-all text-xs text-muted">
+								{{ webhook.url }}
+							</p>
+							<p class="text-xs text-muted">
+								Eventos: {{ webhook.events.map(eventLabel).join(', ') || 'Todos' }}
+							</p>
+							<WebhookStatusBadge :active="webhook.is_active" />
+						</div>
+						<UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-dimmed" />
+					</NuxtLink>
+				</li>
+			</ul>
+			<table class="hidden w-full text-sm md:table">
 				<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 					<tr>
 						<th class="px-5 py-3 font-semibold">
