@@ -48,7 +48,7 @@ async function submit() {
 				color="warning"
 				variant="subtle"
 				icon="i-lucide-triangle-alert"
-				description="Sin canales o sin eventos marcados no se envía ninguna notificación."
+				description="Sin canales o sin eventos activados no se envía ninguna notificación."
 			/>
 			<div class="grid gap-4 lg:grid-cols-2">
 				<section class="rounded-2xl border border-default bg-default p-6">
@@ -56,14 +56,14 @@ async function submit() {
 						Canales
 					</h2>
 					<div class="space-y-4">
-						<UCheckbox
+						<USwitch
 							v-for="channel in shownChannels"
 							:key="channel"
 							:model-value="channels.includes(channel)"
 							:label="channelLabel(channel)"
 							:description="policy.available_channels.includes(channel) ? undefined : 'No disponible en este servidor.'"
 							:disabled="!canEdit || saving"
-							@update:model-value="checked => channels = toggled(channels, channel, checked === true)"
+							@update:model-value="checked => channels = toggled(channels, channel, checked)"
 						/>
 					</div>
 				</section>
@@ -72,14 +72,14 @@ async function submit() {
 						Eventos
 					</h2>
 					<div class="space-y-4">
-						<UCheckbox
+						<USwitch
 							v-for="event in policy.known_events"
 							:key="event"
 							:model-value="events.includes(event)"
 							:label="eventLabel(event)"
 							:description="EVENT_TEXTS[event]?.description"
 							:disabled="!canEdit || saving"
-							@update:model-value="checked => events = toggled(events, event, checked === true)"
+							@update:model-value="checked => events = toggled(events, event, checked)"
 						/>
 					</div>
 				</section>

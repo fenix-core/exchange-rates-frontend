@@ -109,14 +109,14 @@ async function copySecret() {
 				</UFormField>
 				<fieldset class="space-y-2">
 					<legend class="mb-2 text-sm font-medium">
-						Eventos <span class="font-normal text-muted">(ninguno marcado = todos)</span>
+						Eventos <span class="font-normal text-muted">(todos apagados = se envían todos)</span>
 					</legend>
-					<UCheckbox
+					<USwitch
 						v-for="(texts, event) in EVENT_TEXTS"
 						:key="event"
 						:model-value="form.events.includes(event)"
 						:label="texts.label"
-						@update:model-value="checked => form.events = toggled(form.events, event, checked === true)"
+						@update:model-value="checked => form.events = toggled(form.events, event, checked)"
 					/>
 				</fieldset>
 				<UFormField label="Proveedores" name="providers" help="Códigos separados por comas, como ve_bcv. Vacío = todos. La API no avisa si un código no existe.">
