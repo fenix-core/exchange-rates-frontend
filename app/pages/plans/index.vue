@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Plan } from '#shared/types/admin'
 
-definePageMeta({ permission: 'billing:read' })
+definePageMeta({ action: 'plans:read' })
 useHead({ title: 'Planes' })
 
 const api = useApi()
@@ -86,7 +86,7 @@ async function submit() {
 						</dd>
 					</div>
 				</dl>
-				<UButton v-if="can('billing:write')" block color="neutral" variant="soft" icon="i-lucide-pencil" @click="edit(plan)">
+				<UButton v-if="can('plans:write')" block color="neutral" variant="soft" icon="i-lucide-pencil" @click="edit(plan)">
 					Editar límites
 				</UButton>
 			</section>

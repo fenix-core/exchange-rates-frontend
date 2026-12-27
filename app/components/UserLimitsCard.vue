@@ -9,12 +9,12 @@ const { can } = usePermissions()
 const { saving, save } = useSave()
 
 // Saving replaces every limit, so the plan is needed to tell which values are
-// the user's own. Without `billing:read` the card is read-only.
-const canReadPlans = can('billing:read')
+// the user's own. Without `plans:read` the card is read-only.
+const canReadPlans = can('plans:read')
 const { data: plans, error } = useAsyncData('user-plans', async () =>
 	canReadPlans ? (await api<{ data: Plan[] }>('/api/admin/plans')).data : null)
 const plan = computed(() => plans.value?.find(({ code }) => code === props.limits.plan_code))
-const canEdit = computed(() => can('users:write') && plan.value !== undefined)
+const canEdit = computed(() => can('users:limits') && plan.value !== undefined)
 
 const inTrial = computed(() => props.limits.trial_ends_at !== null && new Date(props.limits.trial_ends_at) > new Date())
 

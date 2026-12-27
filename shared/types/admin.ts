@@ -57,3 +57,44 @@ export interface Page<T> {
 	data: T[]
 	meta: { total: number, skip: number, limit: number }
 }
+
+// Empty filters mean "everything".
+export interface Webhook {
+	id: number
+	name: string
+	url: string
+	events: string[]
+	providers: string[]
+	currencies: string[]
+	is_active: boolean
+	created_at: string
+}
+
+export type DeliveryResult = 'pending' | 'retrying' | 'success' | 'dead_letter'
+
+export interface WebhookDelivery {
+	id: number
+	event_type: string
+	result: DeliveryResult
+	attempts: number
+	next_attempt_at: string
+	last_response_code: number | null
+	last_response_body: string | null
+	last_error: string | null
+	delivered_at: string | null
+	created_at: string
+}
+
+export interface WebhookTestResult {
+	success: boolean
+	response_code: number | null
+	response_body: string | null
+	error: string | null
+}
+
+export interface NotificationPolicy {
+	global: { channels?: string[], events?: string[] }
+	available_channels: string[]
+	known_channels: string[]
+	known_events: string[]
+}

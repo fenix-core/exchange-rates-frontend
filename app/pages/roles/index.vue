@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { StaffRole } from '#shared/types/admin'
 
-definePageMeta({ permission: 'users:read' })
+definePageMeta({ action: 'roles:read' })
 useHead({ title: 'Roles' })
 
 const api = useApi()
