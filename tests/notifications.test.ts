@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apiProblemCode, isWebhookUrl, parseCodes, toggled } from '../app/utils/notifications'
+import { apiProblemCode, EVENT_TEXTS, eventsFilter, isWebhookUrl, parseCodes, toggled } from '../app/utils/notifications'
 import { apiProblem } from '../server/utils/api'
 
 describe('isWebhookUrl', () => {
@@ -23,6 +23,16 @@ describe('toggled', () => {
 	it('adds once and removes', () => {
 		expect(toggled(['a'], 'a', true)).toEqual(['a'])
 		expect(toggled(['a', 'b'], 'a', false)).toEqual(['b'])
+	})
+})
+
+describe('eventsFilter', () => {
+	it('sends no filter when every event is on, so later events are included', () => {
+		expect(eventsFilter(Object.keys(EVENT_TEXTS).reverse())).toEqual([])
+	})
+
+	it('sends the selected events otherwise', () => {
+		expect(eventsFilter(['rate.published'])).toEqual(['rate.published'])
 	})
 })
 
