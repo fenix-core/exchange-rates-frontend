@@ -1,0 +1,24 @@
+# Estado actual
+
+Última actualización: **2026-12-27** (release `0.0.004`). Requiere la API `0.0.020` o posterior. El despliegue se sigue en el [hub](https://github.com/fenix-core/exchange-rates-stack/blob/main/.ai/context/current-state.md).
+
+## Pantallas
+
+| Ruta | Qué permite |
+|---|---|
+| `/login` | Entrar con una cuenta personal. Es la única pública |
+| `/users`, `/users/{id}` | Buscar, suspender, banear, reactivar, asignar roles y límites |
+| `/roles` | Ver roles y permisos (solo lectura) |
+| `/plans` | Editar cuotas y días de prueba |
+| `/webhooks`, `/webhooks/{id}` | Crear, probar, desactivar y ver entregas |
+| `/notification-policy` | Política global de canales y eventos |
+
+## Pruebas
+
+`pnpm test` cubre límites, menú, permisos, notificaciones, seguridad y la renovación única de tokens. No hay pruebas de componentes ni de punta a punta.
+
+## Límites conocidos
+
+- **Una sola réplica:** la renovación de tokens se agrupa en memoria ([ADR 0002](../decisions/0002-management-app.md)).
+- **Sin recuperar contraseña:** la API todavía no lo ofrece.
+- **Sin pantalla** para la política de notificaciones por proveedor ni para las importaciones, que la API sí ofrece.
