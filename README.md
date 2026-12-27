@@ -9,7 +9,7 @@ Built with Nuxt 4 (client-rendered, plus a Nitro server as BFF) and Nuxt UI. Dec
 ## Setup
 
 ```bash
-nvm use                               # Node 26.15 (.nvmrc)
+nvm use                               # Node 26.15.1 (.nvmrc)
 git config core.hooksPath .githooks   # blocks direct pushes to main
 pnpm install
 cp .env.example .env                  # set NUXT_SESSION_PASSWORD
