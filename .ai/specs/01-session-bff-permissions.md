@@ -1,0 +1,27 @@
+# Spec 01 — Sesión, BFF y permisos
+
+La app es una SPA. El navegador solo habla con su servidor Nitro (BFF), y este con la API.
+
+## Sesión
+
+- Los tokens viajan en una cookie sellada: `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, 30 días. Nunca llegan a JavaScript. Por el `Secure`, producción exige HTTPS.
+- `NUXT_SESSION_PASSWORD` es obligatoria, de 32 caracteres o más.
+- El token de acceso se renueva 30 s antes de vencer. El de renovación es de **un solo uso**: presentarlo dos veces revoca la sesión en la API. `single-flight` agrupa las renovaciones simultáneas.
+- Un 401 de la API cierra la sesión y `useApi()` devuelve al login.
+
+## BFF
+
+- `/api/admin/**` se reenvía a `/admin/**`. La ruta solo admite segmentos simples, así que no puede salir de ese árbol.
+- Toda petición que no sea GET o HEAD exige el mismo `Origin` (`server/middleware/csrf.ts`).
+- Los errores 4xx de la API conservan su código y el tipo de problema; los demás se vuelven 502.
+- `X-Forwarded-For` pasa sin cambios para que el límite de login de la API vea al visitante.
+
+## Permisos
+
+- Cada acción de la app tiene su entrada en `app/utils/permissions.ts`, con el permiso que la API exige hoy. Si la API separa un permiso, se cambia solo ese valor.
+- `GET /admin/me` entrega los permisos. El menú, la entrada a cada página y los botones se filtran con ellos.
+- Ocultar no protege: **quien autoriza es la API**.
+
+## Cabeceras
+
+`config/security-headers.ts` se aplica solo en producción. La CSP no admite ningún origen de terceros.

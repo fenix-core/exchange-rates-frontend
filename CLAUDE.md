@@ -1,10 +1,10 @@
 # exchange-rates-frontend
 
-App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y administración. El portal público vive en `../exchange-rates-web`; el plan global, en `../exchange-rates-api/.ai/`.
+App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y administración. El portal público vive en `../exchange-rates-web`; el plan, los checklists y los ADR comunes, en el hub [`exchange-rates-stack`](https://github.com/fenix-core/exchange-rates-stack/tree/main/.ai) (localmente `../exchange-rates-stack/.ai/`); lo propio de este repo, en [`.ai/`](.ai/README.md).
 
 ## Convenciones
 
-- Mismas que la API (ADR 0009/0011/0012 allá): código e identificadores en **inglés**, docs en `.ai/` en **español**, textos de UI en español.
+- Las comunes del ecosistema (ADR 0009/0011/0012 del hub): código e identificadores en **inglés**, docs en `.ai/` en **español**, textos de UI en español.
 - **Nunca commits directos a `main`**: rama tipada (`feature/`, `fix/`, `chore/`…) + PR. Activar el hook: `git config core.hooksPath .githooks`. Sin `Co-Authored-By`.
 - **Solo es público lo listado en `app/utils/navigation.ts`** (hoy, el login).
 - **Nueva pantalla:** página con `definePageMeta({ action })`, entrada en `app/utils/nav.ts` (el menú se filtra por permisos) y datos con `useApi()` contra `/api/admin/**`, que el BFF reenvía a `/admin/**` de la API. La distribución sigue a `optibienestar-360-frontend`: menú lateral por módulos, cabecera fija y tarjetas.
@@ -14,6 +14,12 @@ App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y admini
 - La autorización la decide la API; ocultar un botón no es un control de acceso. Nunca usar `ADMIN_API_TOKEN` aquí.
 - **Montos:** nunca `number`/`parseFloat`; llegan como string y se operan con decimales.
 - Licencia BUSL-1.1: **nunca** incorporar dependencias GPL/AGPL.
+
+## Qué leer según la tarea
+
+- Sesión, BFF o permisos: [spec 01](.ai/specs/01-session-bff-permissions.md)
+- Agregar una pantalla: [playbook](.ai/playbooks/new-screen.md)
+- Qué existe hoy: [estado actual](.ai/context/current-state.md)
 
 ## Decisiones
 
