@@ -154,12 +154,12 @@ function toggleRole(code: string, checked: boolean) {
 				</div>
 				<ul class="divide-y divide-default">
 					<li v-for="role in data?.roles" :key="role.code" class="px-6 py-4">
-						<UCheckbox
+						<USwitch
 							:model-value="selectedRoles.includes(role.code)"
 							:label="roleName(role.code, role.name)"
 							:description="roleDescription(role.code, role.description)"
 							:disabled="!canChangeRoles || saving"
-							@update:model-value="checked => toggleRole(role.code, checked === true)"
+							@update:model-value="checked => toggleRole(role.code, checked)"
 						/>
 					</li>
 				</ul>
