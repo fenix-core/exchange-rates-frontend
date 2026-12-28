@@ -47,16 +47,16 @@ const rows = computed(() => (roles.value ?? [])
 			<table class="w-full text-sm">
 				<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 					<tr>
-						<th class="px-5 py-3 font-semibold">
+						<th class="px-3 py-3 sm:px-5 font-semibold">
 							{{ $t('roles.role') }}
 						</th>
-						<th class="hidden px-5 py-3 font-semibold sm:table-cell">
+						<th class="hidden px-3 py-3 sm:px-5 font-semibold sm:table-cell">
 							{{ $t('roles.descriptionColumn') }}
 						</th>
-						<th class="px-5 py-3 font-semibold">
+						<th class="px-3 py-3 sm:px-5 font-semibold">
 							{{ $t('roles.permissions') }}
 						</th>
-						<th class="px-5 py-3 text-right font-semibold">
+						<th class="px-3 py-3 sm:px-5 text-right font-semibold">
 							{{ $t('common.actions') }}
 						</th>
 					</tr>
@@ -76,18 +76,18 @@ const rows = computed(() => (roles.value ?? [])
 						</td>
 					</tr>
 					<tr v-for="role in rows" v-else :key="role.code" class="hover:bg-elevated/50" @dblclick="navigateTo(`/roles/${role.code}`)">
-						<td class="px-5 py-3">
+						<td class="px-3 py-3 sm:px-5">
 							<UBadge variant="subtle">
 								{{ role.name }}
 							</UBadge>
 						</td>
-						<td class="hidden px-5 py-3 text-muted sm:table-cell">
+						<td class="hidden px-3 py-3 sm:px-5 text-muted sm:table-cell">
 							{{ role.description }}
 						</td>
-						<td class="px-5 py-3 text-muted">
+						<td class="px-3 py-3 sm:px-5 text-muted">
 							{{ role.permissions }}
 						</td>
-						<td class="whitespace-nowrap px-5 py-3 text-right">
+						<td class="whitespace-nowrap px-3 py-3 sm:px-5 text-right">
 							<UTooltip v-if="can('roles:permissions') && canEditRole(role.code, user?.activeRole)" :text="$t('roles.editPermissions')">
 								<UButton color="neutral" variant="ghost" icon="i-lucide-key-round" size="sm" :aria-label="$t('roles.permissionsOf', { role: role.name })" @click="edit(role.code)" />
 							</UTooltip>

@@ -41,9 +41,17 @@ const tabs = computed(() => [
 		<template v-else>
 			<section class="rounded-2xl border border-default bg-default p-6">
 				<div class="flex flex-wrap items-start justify-between gap-4">
-					<h1 class="text-2xl font-extrabold text-highlighted">
-						{{ roleName(role.code, role.name) }}
-					</h1>
+					<div>
+						<h1 class="text-2xl font-extrabold text-highlighted">
+							{{ roleName(role.code, role.name) }}
+						</h1>
+						<p class="mt-1 text-sm text-muted">
+							{{ roleDescription(role.code, role.description) }}
+						</p>
+						<p class="mt-1 text-xs text-dimmed">
+							{{ role.code }}
+						</p>
+					</div>
 					<UTooltip v-if="can('roles:permissions')" :text="$t('roles.protected')" :disabled="editable">
 						<span>
 							<UButton variant="soft" icon="i-lucide-key-round" :disabled="!editable" @click="editing = true">
@@ -52,12 +60,6 @@ const tabs = computed(() => [
 						</span>
 					</UTooltip>
 				</div>
-				<p class="mt-1 text-sm text-muted">
-					{{ roleDescription(role.code, role.description) }}
-				</p>
-				<p class="mt-1 text-xs text-dimmed">
-					{{ role.code }}
-				</p>
 			</section>
 
 			<UTabs v-model="tab" :items="tabs" :content="false" />

@@ -11,6 +11,7 @@ const { restore } = useAuth()
 const { permissionAction, permissionDescription, permissionModule, roleName } = useApiTexts()
 const { saving, save } = useSave()
 const { t } = useI18n()
+const toast = useToast()
 
 const { data: catalog, error, execute } = useAsyncData('permissions', async () =>
 	(await api<{ data: Permission[] }>('/api/admin/permissions')).data, { immediate: false })
@@ -21,6 +22,8 @@ const selected = ref<string[]>([])
 const required = computed(() => requiredPermissions(props.role.code))
 watch(open, (isOpen) => {
 	if (isOpen) {
+		// The notice of a previous save would cover the save button.
+		toast.clear()
 		selected.value = [...props.role.permissions]
 		if (!catalog.value) {
 			execute()
