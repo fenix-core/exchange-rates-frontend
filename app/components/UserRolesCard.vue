@@ -53,7 +53,7 @@ async function makeDefault({ code }: StaffRole) {
 
 <template>
 	<section class="overflow-hidden rounded-2xl border border-default bg-default">
-		<div class="flex flex-wrap items-center justify-between gap-4 border-b border-default px-6 py-4">
+		<div class="flex flex-wrap items-center justify-between gap-4 border-b border-default px-4 py-4 sm:px-6">
 			<div>
 				<h2 class="font-bold text-highlighted">
 					{{ $t('users.staffRoles') }}
@@ -73,13 +73,13 @@ async function makeDefault({ code }: StaffRole) {
 			<table class="w-full text-sm">
 				<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 					<tr>
-						<th class="px-6 py-3 font-semibold">
+						<th class="px-4 py-3 sm:px-6 font-semibold">
 							{{ $t('roles.role') }}
 						</th>
-						<th class="hidden px-6 py-3 font-semibold sm:table-cell">
+						<th class="hidden px-4 py-3 sm:px-6 font-semibold sm:table-cell">
 							{{ $t('roles.descriptionColumn') }}
 						</th>
-						<th class="px-6 py-3 text-right font-semibold">
+						<th class="px-4 py-3 sm:px-6 text-right font-semibold">
 							{{ $t('common.actions') }}
 						</th>
 					</tr>
@@ -92,17 +92,17 @@ async function makeDefault({ code }: StaffRole) {
 						</td>
 					</tr>
 					<tr v-for="role in assigned" :key="role.code" class="hover:bg-elevated/50">
-						<td class="px-6 py-3">
+						<td class="px-4 py-3 sm:px-6">
 							<NuxtLink :to="`/roles/${role.code}`" class="font-semibold text-primary hover:underline">
 								{{ roleName(role.code, role.name) }}
 							</NuxtLink>
 						</td>
-						<td class="hidden px-6 py-3 text-muted sm:table-cell">
+						<td class="hidden px-4 py-3 sm:px-6 text-muted sm:table-cell">
 							{{ roleDescription(role.code, role.description) ?? '—' }}
 						</td>
-						<td class="px-6 py-3">
+						<td class="px-4 py-3 sm:px-6">
 							<div class="flex items-center justify-end gap-1">
-								<UBadge v-if="role.code === account.default_role" color="warning" variant="subtle" icon="i-lucide-star" :title="$t('users.signInRole')">
+								<UBadge v-if="role.code === account.default_role" color="warning" variant="subtle" icon="i-lucide-star" :title="$t('users.signInRole')" class="whitespace-nowrap">
 									{{ $t('users.defaultRole') }}
 								</UBadge>
 								<UTooltip v-else-if="canSetDefault" :text="$t('users.makeDefault')">
