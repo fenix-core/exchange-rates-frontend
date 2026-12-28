@@ -1,15 +1,21 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'vue/compiler-sfc'
-import en from '../i18n/locales/en.json'
-import es from '../i18n/locales/es.json'
 
 function flatten(node: object, prefix = ''): Record<string, string> {
 	return Object.fromEntries(Object.entries(node).flatMap(([key, value]) => (
 		typeof value === 'string' ? [[prefix + key, value]] : Object.entries(flatten(value, `${prefix}${key}.`)))))
 }
-const spanish = flatten(es)
-const english = flatten(en)
+
+// Contents of each file of a language, by file name.
+function localeFiles(code: string): Record<string, Record<string, object>> {
+	const folder = `i18n/locales/${code}`
+	return Object.fromEntries(readdirSync(folder).sort().map(file => [file, JSON.parse(readFileSync(`${folder}/${file}`, 'utf8'))]))
+}
+const spanishFiles = localeFiles('es')
+const englishFiles = localeFiles('en')
+const spanish = flatten(Object.assign({}, ...Object.values(spanishFiles)))
+const english = flatten(Object.assign({}, ...Object.values(englishFiles)))
 const placeholders = (text: string) => [...new Set(text.match(/\{\w+\}/g))].sort()
 
 const sources = readdirSync('app', { recursive: true, encoding: 'utf8' })
@@ -41,6 +47,13 @@ function writtenTexts(node: TemplateNode): string[] {
 }
 
 describe('messages', () => {
+	it('both languages have the same files, and no group is in two of them', () => {
+		const groupsByFile = (files: typeof spanishFiles) => Object.entries(files).map(([file, groups]) => [file, Object.keys(groups)])
+		expect(groupsByFile(englishFiles)).toEqual(groupsByFile(spanishFiles))
+		const groups = Object.values(spanishFiles).flatMap(file => Object.keys(file))
+		expect(groups).toEqual([...new Set(groups)])
+	})
+
 	it('both languages have the same texts, with the same data in them', () => {
 		expect(Object.keys(english)).toEqual(Object.keys(spanish))
 		for (const [key, text] of Object.entries(spanish)) {
@@ -52,7 +65,7 @@ describe('messages', () => {
 	it('every text used exists, and none is left over', () => {
 		const code = sources.map(({ text }) => text).join('\n')
 		const quoted = new Set([...code.matchAll(/['"]([a-z]+(?:\.[a-zA-Z]+)+)['"]/gi)].map(match => match[1]!))
-		const groups = new Set(Object.keys(es))
+		const groups = new Set(Object.keys(spanish).map(key => key.split('.')[0]!))
 		expect([...quoted].filter(key => groups.has(key.split('.')[0]!) && !(key in spanish))).toEqual([])
 		expect(Object.keys(spanish).filter(key => !quoted.has(key))).toEqual([])
 	})

@@ -1,0 +1,48 @@
+{
+	"app": {
+		"title": "Rates Admin",
+		"heading": "Exchange Rates Admin",
+		"tagline": "Manage the platform's accounts, roles and permissions."
+	},
+	"common": {
+		"cancel": "Cancel",
+		"save": "Save",
+		"refresh": "Refresh",
+		"all": "All",
+		"status": "Status",
+		"actions": "Actions",
+		"view": "View {name}",
+		"saveFailed": "The change could not be saved. Try again."
+	},
+	"nav": {
+		"main": "Main menu",
+		"open": "Open menu",
+		"show": "Show menu",
+		"hide": "Hide menu",
+		"search": "Search the menu",
+		"searchPlaceholder": "Search the menu…",
+		"noResults": "No results.",
+		"signOut": "Sign out",
+		"signOutFailed": "Could not sign out. Try again.",
+		"language": "Language",
+		"darkMode": "Dark mode",
+		"toLight": "Switch to light mode",
+		"toDark": "Switch to dark mode",
+		"home": "Home",
+		"billing": "Billing",
+		"plans": "Plans",
+		"notifications": "Notifications",
+		"webhooks": "Webhooks",
+		"policy": "Channels and events",
+		"security": "Security",
+		"users": "Users",
+		"roles": "Roles"
+	},
+	"errors": {
+		"notFound": "This page does not exist.",
+		"forbidden": "You do not have permission to view this page.",
+		"unavailable": "The service could not be reached.",
+		"unexpected": "An unexpected error occurred.",
+		"goHome": "Go to home"
+	}
+}

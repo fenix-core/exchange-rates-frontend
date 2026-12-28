@@ -1,0 +1,25 @@
+{
+	"policy": {
+		"description": "Qué eventos se notifican y por dónde. Se aplica a todos los proveedores sin configuración propia.",
+		"loadFailed": "No se pudo cargar la configuración. Intenta de nuevo.",
+		"nothingSent": "Sin canales o sin eventos activados no se envía ninguna notificación.",
+		"channels": "Canales",
+		"channelUnavailable": "No disponible en este servidor.",
+		"saved": "Notificaciones actualizadas"
+	},
+	"channels": {
+		"webhook": "Webhooks",
+		"sse": "Eventos en vivo (SSE)",
+		"webPush": "Notificaciones del navegador",
+		"push": "Notificaciones móviles",
+		"email": "Correo electrónico"
+	},
+	"events": {
+		"published": "Tasa publicada",
+		"publishedText": "Se obtuvo una tasa nueva, aunque todavía no esté vigente.",
+		"effective": "Tasa vigente",
+		"effectiveText": "Una tasa entró en vigencia.",
+		"fetchFailed": "Fallo de proveedor",
+		"fetchFailedText": "No se pudieron obtener las tasas de un proveedor."
+	}
+}

@@ -1,0 +1,25 @@
+{
+	"policy": {
+		"description": "Which events are notified and where. Applies to every provider without its own settings.",
+		"loadFailed": "The settings could not be loaded. Try again.",
+		"nothingSent": "With no channels or no events enabled, no notification is sent.",
+		"channels": "Channels",
+		"channelUnavailable": "Not available on this server.",
+		"saved": "Notifications updated"
+	},
+	"channels": {
+		"webhook": "Webhooks",
+		"sse": "Live events (SSE)",
+		"webPush": "Browser notifications",
+		"push": "Mobile notifications",
+		"email": "Email"
+	},
+	"events": {
+		"published": "Rate published",
+		"publishedText": "A new rate was obtained, even if it is not in force yet.",
+		"effective": "Rate in force",
+		"effectiveText": "A rate came into force.",
+		"fetchFailed": "Provider failure",
+		"fetchFailedText": "The rates of a provider could not be obtained."
+	}
+}

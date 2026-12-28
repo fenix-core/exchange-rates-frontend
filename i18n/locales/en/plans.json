@@ -1,0 +1,13 @@
+{
+	"plans": {
+		"description": "Request limits and trial days of each plan.",
+		"loadFailed": "The plans could not be loaded. Try again.",
+		"default": "Default",
+		"trialDays": "Trial days",
+		"price": "Price",
+		"edit": "Edit {name} plan",
+		"editDescription": "Affects every user on the plan without limits of their own, within a minute.",
+		"trialHelp": "New accounts only. Limits do not apply during the trial.",
+		"saved": "Plan updated"
+	}
+}

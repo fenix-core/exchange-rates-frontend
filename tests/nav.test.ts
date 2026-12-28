@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isActivePath, isNavGroup, NAV, searchNav, visibleNav } from '../app/utils/nav'
-import en from '../i18n/locales/en.json'
-import es from '../i18n/locales/es.json'
+import en from '../i18n/locales/en/common.json'
+import es from '../i18n/locales/es/common.json'
 import { adminApiPath } from '../server/utils/admin-path'
 
 describe('visibleNav', () => {

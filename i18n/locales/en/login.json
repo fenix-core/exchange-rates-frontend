@@ -1,0 +1,13 @@
+{
+	"login": {
+		"title": "Sign in",
+		"intro": "Use your admin account.",
+		"email": "Email",
+		"password": "Password",
+		"submit": "Sign in",
+		"invalid": "Incorrect email or password.",
+		"forbidden": "This account cannot sign in. Contact an administrator.",
+		"tooMany": "Too many attempts. Wait a minute and try again.",
+		"failed": "Could not sign in. Try again in a few minutes."
+	}
+}

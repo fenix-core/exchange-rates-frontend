@@ -1,0 +1,48 @@
+{
+	"app": {
+		"title": "Gestión de Tasas",
+		"heading": "Gestión de Tasas de Cambio",
+		"tagline": "Administra cuentas, roles y permisos de la plataforma."
+	},
+	"common": {
+		"cancel": "Cancelar",
+		"save": "Guardar",
+		"refresh": "Actualizar",
+		"all": "Todos",
+		"status": "Estado",
+		"actions": "Acciones",
+		"view": "Ver {name}",
+		"saveFailed": "No se pudo guardar el cambio. Intenta de nuevo."
+	},
+	"nav": {
+		"main": "Menú principal",
+		"open": "Abrir menú",
+		"show": "Mostrar menú",
+		"hide": "Ocultar menú",
+		"search": "Buscar en el menú",
+		"searchPlaceholder": "Buscar en el menú…",
+		"noResults": "Sin resultados.",
+		"signOut": "Cerrar sesión",
+		"signOutFailed": "No se pudo cerrar la sesión. Intenta de nuevo.",
+		"language": "Idioma",
+		"darkMode": "Modo oscuro",
+		"toLight": "Cambiar a modo claro",
+		"toDark": "Cambiar a modo oscuro",
+		"home": "Inicio",
+		"billing": "Facturación",
+		"plans": "Planes",
+		"notifications": "Notificaciones",
+		"webhooks": "Webhooks",
+		"policy": "Canales y eventos",
+		"security": "Seguridad",
+		"users": "Usuarios",
+		"roles": "Roles"
+	},
+	"errors": {
+		"notFound": "Esta página no existe.",
+		"forbidden": "No tienes permiso para ver esta página.",
+		"unavailable": "No se pudo contactar el servicio.",
+		"unexpected": "Ocurrió un error inesperado.",
+		"goHome": "Ir al inicio"
+	}
+}
