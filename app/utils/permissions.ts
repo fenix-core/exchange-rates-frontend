@@ -7,6 +7,7 @@ export const ACTION_PERMISSIONS = {
 	'users:limits': 'users:write',
 	'users:roles': 'roles:write',
 	'roles:read': 'users:read',
+	'roles:permissions': 'roles:write',
 	'plans:read': 'billing:read',
 	'plans:write': 'billing:write',
 	'webhooks:read': 'providers:read',

@@ -6,34 +6,98 @@ const { t } = useI18n()
 useHead({ title: () => t('nav.roles') })
 
 const { roleName, roleDescription } = useApiTexts()
+const { can } = usePermissions()
+const { user } = useAuth()
 const api = useApi()
-const { data: roles, error } = useAsyncData('roles', async () => (await api<{ data: StaffRole[] }>('/api/admin/roles')).data)
+const { data: roles, status, error, refresh } = useAsyncData('roles', async () => (await api<{ data: StaffRole[] }>('/api/admin/roles')).data)
+
+const editing = ref(false)
+const edited = ref<StaffRole>()
+function edit(code: string) {
+	edited.value = roles.value?.find(role => role.code === code)
+	editing.value = true
+}
+
+const search = ref('')
+const rows = computed(() => (roles.value ?? [])
+	.map(({ code, name, description, permissions }) => ({
+		code,
+		name: roleName(code, name),
+		description: roleDescription(code, description) ?? '—',
+		permissions: permissions.length,
+	}))
+	.filter(({ code, name, description }) => matchesSearch(search.value, [code, name, description])))
 </script>
 
 <template>
 	<div class="space-y-5">
-		<PageHeader :title="$t('nav.roles')" :description="$t('roles.description')" />
-		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('roles.loadFailed')" />
-		<div v-else class="grid gap-4 lg:grid-cols-2">
-			<template v-if="!roles">
-				<USkeleton v-for="card in 4" :key="card" class="h-36 rounded-2xl" />
-			</template>
-			<section v-for="role in roles" :key="role.code" class="rounded-2xl border border-default bg-default p-6">
-				<h2 class="font-bold text-highlighted">
-					{{ roleName(role.code, role.name) }}
-				</h2>
-				<p class="text-xs text-dimmed">
-					{{ role.code }}
-				</p>
-				<p v-if="roleDescription(role.code, role.description)" class="mt-2 text-sm text-muted">
-					{{ roleDescription(role.code, role.description) }}
-				</p>
-				<div class="mt-4 flex flex-wrap gap-1.5">
-					<UBadge v-for="permission in role.permissions" :key="permission" color="neutral" variant="subtle" size="sm">
-						{{ permission }}
-					</UBadge>
-				</div>
-			</section>
+		<PageHeader :title="$t('nav.roles')" :description="$t('roles.description')">
+			<UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" :loading="status === 'pending'" @click="refresh()">
+				{{ $t('common.refresh') }}
+			</UButton>
+		</PageHeader>
+
+		<div class="rounded-2xl border border-default bg-default p-4">
+			<UInput v-model="search" icon="i-lucide-search" :placeholder="$t('roles.search')" :aria-label="$t('roles.search')" class="w-full sm:max-w-md" />
 		</div>
+
+		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('roles.loadFailed')" />
+
+		<div v-else class="overflow-x-auto rounded-2xl border border-default bg-default">
+			<table class="w-full text-sm">
+				<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
+					<tr>
+						<th class="px-5 py-3 font-semibold">
+							{{ $t('roles.role') }}
+						</th>
+						<th class="hidden px-5 py-3 font-semibold sm:table-cell">
+							{{ $t('roles.descriptionColumn') }}
+						</th>
+						<th class="px-5 py-3 font-semibold">
+							{{ $t('roles.permissions') }}
+						</th>
+						<th class="px-5 py-3 text-right font-semibold">
+							{{ $t('common.actions') }}
+						</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-default">
+					<template v-if="!roles">
+						<tr v-for="row in 5" :key="row">
+							<td colspan="4" class="px-5 py-4">
+								<USkeleton class="h-4 w-full" />
+							</td>
+						</tr>
+					</template>
+					<tr v-else-if="!rows.length">
+						<td colspan="4" class="px-5 py-12 text-center text-muted">
+							<UIcon name="i-lucide-shield" class="mx-auto mb-2 block size-8 text-dimmed" />
+							{{ $t('roles.empty') }}
+						</td>
+					</tr>
+					<tr v-for="role in rows" v-else :key="role.code" class="hover:bg-elevated/50" @dblclick="navigateTo(`/roles/${role.code}`)">
+						<td class="px-5 py-3">
+							<UBadge variant="subtle">
+								{{ role.name }}
+							</UBadge>
+						</td>
+						<td class="hidden px-5 py-3 text-muted sm:table-cell">
+							{{ role.description }}
+						</td>
+						<td class="px-5 py-3 text-muted">
+							{{ role.permissions }}
+						</td>
+						<td class="whitespace-nowrap px-5 py-3 text-right">
+							<UTooltip v-if="can('roles:permissions') && canEditRole(role.code, user?.activeRole)" :text="$t('roles.editPermissions')">
+								<UButton color="neutral" variant="ghost" icon="i-lucide-key-round" size="sm" :aria-label="$t('roles.permissionsOf', { role: role.name })" @click="edit(role.code)" />
+							</UTooltip>
+							<UButton :to="`/roles/${role.code}`" color="neutral" variant="ghost" icon="i-lucide-eye" size="sm" :aria-label="$t('common.view', { name: role.name })" />
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<RolePermissionsModal v-if="edited" v-model:open="editing" :role="edited" @saved="refresh()" />
 	</div>
 </template>

@@ -5,6 +5,7 @@ interface StaffProfile {
 	permissions: string[]
 	roles?: { code: string, name: string }[]
 	active_role?: string
+	default_role?: string
 }
 
 export async function fetchSessionUser(event: H3Event, accessToken: string, activeRole?: string): Promise<SessionUser> {
@@ -18,6 +19,7 @@ export async function fetchSessionUser(event: H3Event, accessToken: string, acti
 		permissions: staff?.permissions ?? [],
 		roles: staff?.roles ?? [],
 		activeRole: staff?.active_role ?? null,
+		defaultRole: staff?.default_role ?? null,
 	}
 }
 

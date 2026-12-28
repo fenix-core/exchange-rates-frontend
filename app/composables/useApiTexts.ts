@@ -9,5 +9,8 @@ export function useApiTexts() {
 		channelLabel: (channel: string) => translated(CHANNEL_TEXTS[channel]) ?? CHANNEL_BRANDS[channel] ?? channel,
 		roleName: (code: string, fallback = code) => translated(ROLE_TEXTS[code]?.name) ?? fallback,
 		roleDescription: (code: string, fallback: string | null) => translated(ROLE_TEXTS[code]?.description) ?? fallback ?? undefined,
+		permissionModule: (module: string) => translated(PERMISSION_MODULES[module]?.label) ?? module,
+		permissionAction: (action: string) => translated(PERMISSION_ACTIONS[action]) ?? action,
+		permissionDescription: (permission: string, fallback?: string) => translated(PERMISSION_DESCRIPTIONS[permission]) ?? fallback,
 	}
 }

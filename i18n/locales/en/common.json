@@ -24,7 +24,6 @@
 		"noResults": "No results.",
 		"signOut": "Sign out",
 		"signOutFailed": "Could not sign out. Try again.",
-		"activeRole": "Active role",
 		"roleFailed": "Could not switch roles. Try again.",
 		"language": "Language",
 		"darkMode": "Dark mode",
@@ -38,7 +37,11 @@
 		"policy": "Channels and events",
 		"security": "Security",
 		"users": "Users",
-		"roles": "Roles"
+		"roles": "Roles",
+		"switchRole": "Switch role. Current: {role}",
+		"defaultRole": "Sign-in role",
+		"startWithRole": "Always start with this role",
+		"defaultRoleSaved": "From your next sign-in you will start as {role}"
 	},
 	"errors": {
 		"notFound": "This page does not exist.",

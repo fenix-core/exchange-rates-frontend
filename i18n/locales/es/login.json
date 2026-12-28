@@ -8,6 +8,8 @@
 		"invalid": "Correo o contraseña incorrectos.",
 		"forbidden": "Esta cuenta no puede iniciar sesión. Contacta a un administrador.",
 		"tooMany": "Demasiados intentos. Espera un minuto y vuelve a probar.",
-		"failed": "No se pudo iniciar sesión. Intenta de nuevo en unos minutos."
+		"failed": "No se pudo iniciar sesión. Intenta de nuevo en unos minutos.",
+		"showPassword": "Mostrar contraseña",
+		"hidePassword": "Ocultar contraseña"
 	}
 }
