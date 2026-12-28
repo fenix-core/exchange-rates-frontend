@@ -86,7 +86,7 @@ async function signOut() {
 					@click="isSidebarCollapsed = !isSidebarCollapsed"
 				/>
 				<NavSearch :entries="entries" />
-				<UColorModeButton class="ml-auto" />
+				<ThemeSwitch class="ml-auto" />
 			</header>
 			<main class="flex-1 p-4 lg:p-8">
 				<slot />
