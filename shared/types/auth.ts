@@ -7,4 +7,6 @@ export interface SessionUser {
 	// Every assigned staff role; the user works with one at a time.
 	roles: { code: string, name: string }[]
 	activeRole: string | null
+	// The one every session starts with.
+	defaultRole: string | null
 }

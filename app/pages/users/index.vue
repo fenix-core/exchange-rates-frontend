@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AdminUser, Page, UserStatus } from '#shared/types/admin'
+import type { AdminUser, Page, StaffRole, UserStatus } from '#shared/types/admin'
 
 definePageMeta({ action: 'users:read' })
 const { t } = useI18n()
@@ -11,15 +11,23 @@ const ALL = 'all'
 
 const { formatDateTime } = useFormat()
 const { roleName } = useApiTexts()
+const { can } = usePermissions()
 const api = useApi()
 const search = ref('')
 const status = ref<UserStatus | typeof ALL>(ALL)
+const role = ref<string>(ALL)
 const page = ref(1)
 const email = ref('')
 
 const statusItems = computed(() => [
 	{ label: t('users.allStatuses'), value: ALL as typeof ALL },
 	...Object.entries(USER_STATUS).map(([value, { label }]) => ({ label: t(label), value: value as UserStatus })),
+])
+
+const { data: roles } = useAsyncData('roles', async () => (await api<{ data: StaffRole[] }>('/api/admin/roles')).data)
+const roleItems = computed(() => [
+	{ label: t('users.allRoles'), value: ALL as string },
+	...(roles.value ?? []).map(({ code, name }) => ({ label: roleName(code, name), value: code })),
 ])
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined
@@ -30,7 +38,7 @@ watch(search, (value) => {
 		page.value = 1
 	}, SEARCH_DELAY_MS)
 })
-watch(status, () => {
+watch([status, role], () => {
 	page.value = 1
 })
 onBeforeUnmount(() => clearTimeout(searchTimer))
@@ -39,10 +47,11 @@ const { data: users, status: loadStatus, error, refresh } = useAsyncData('users'
 	query: {
 		email: email.value || undefined,
 		status: status.value === ALL ? undefined : status.value,
+		role: role.value === ALL ? undefined : role.value,
 		skip: (page.value - 1) * PAGE_SIZE,
 		limit: PAGE_SIZE,
 	},
-}), { watch: [email, status, page] })
+}), { watch: [email, status, role, page] })
 
 const loading = computed(() => loadStatus.value === 'pending')
 const total = computed(() => users.value?.meta.total ?? 0)
@@ -59,6 +68,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 		<div class="flex flex-wrap gap-3 rounded-2xl border border-default bg-default p-4">
 			<UInput v-model="search" icon="i-lucide-search" :placeholder="$t('users.searchPlaceholder')" :aria-label="$t('users.search')" class="w-full sm:max-w-md" />
 			<USelect v-model="status" :items="statusItems" :aria-label="$t('common.status')" class="w-full sm:w-52" />
+			<USelect v-model="role" :items="roleItems" icon="i-lucide-shield" :aria-label="$t('roles.role')" class="w-full sm:w-60" />
 		</div>
 
 		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('users.loadFailed')" />
@@ -83,9 +93,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 							</p>
 							<div class="flex flex-wrap gap-1">
 								<UserStatusBadge :status="account.status" />
-								<UBadge v-for="role in account.staff_roles" :key="role" variant="subtle" size="sm">
-									{{ roleName(role) }}
-								</UBadge>
+								<RoleBadges v-if="account.staff_roles.length" :roles="account.staff_roles" :default-role="account.default_role" />
 							</div>
 							<p class="text-xs text-muted">
 								{{ $t('users.summary', { plan: account.plan ?? '—', date: formatDateTime(account.last_login_at) }) }}
@@ -133,7 +141,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 								{{ $t('users.empty') }}
 							</td>
 						</tr>
-						<tr v-for="account in users?.data" v-else :key="account.id" class="hover:bg-elevated/50" :class="{ 'opacity-60': loading }">
+						<tr v-for="account in users?.data" v-else :key="account.id" class="hover:bg-elevated/50" :class="{ 'opacity-60': loading }" @dblclick="navigateTo(`/users/${account.id}`)">
 							<td class="max-w-72 truncate px-5 py-3 font-medium text-highlighted" :title="account.email">
 								{{ account.email }}
 							</td>
@@ -141,12 +149,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 								{{ account.plan ?? '—' }}
 							</td>
 							<td class="px-5 py-3">
-								<div class="flex flex-wrap gap-1">
-									<UBadge v-for="role in account.staff_roles" :key="role" variant="subtle" size="sm">
-										{{ roleName(role) }}
-									</UBadge>
-									<span v-if="!account.staff_roles.length" class="text-dimmed">—</span>
-								</div>
+								<RoleBadges :roles="account.staff_roles" :default-role="account.default_role" :linked="can('roles:read')" />
 							</td>
 							<td class="px-5 py-3">
 								<UserStatusBadge :status="account.status" />

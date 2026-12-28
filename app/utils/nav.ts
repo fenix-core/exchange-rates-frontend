@@ -1,5 +1,6 @@
 import type { Action } from './permissions'
 import { isAllowed } from './permissions'
+import { matchesSearch } from './search'
 
 export interface NavLeaf {
 	// Message key.
@@ -71,12 +72,10 @@ export function isActivePath(to: string, path: string): boolean {
 }
 
 export function searchNav(entries: NavEntry[], query: string, translate: (key: string) => string): NavLeaf[] {
-	const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-	const wanted = normalize(query.trim())
-	if (!wanted) {
+	if (!query.trim()) {
 		return []
 	}
 	return entries
 		.flatMap(entry => (isNavGroup(entry) ? entry.children : [entry]))
-		.filter(leaf => normalize(translate(leaf.label)).includes(wanted))
+		.filter(leaf => matchesSearch(query, [translate(leaf.label)]))
 }

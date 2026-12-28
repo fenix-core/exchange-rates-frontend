@@ -1,17 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { keepDefaultRole } from '../app/utils/roles'
+import { canEditRole, groupPermissions, requiredPermissions, selectionState, togglePermissions } from '../app/utils/roles'
 
-describe('default role', () => {
-	it('stays while the role is still assigned', () => {
-		expect(keepDefaultRole(['user_manager', 'read_only_auditor'], 'read_only_auditor')).toBe('read_only_auditor')
+describe('role permissions', () => {
+	it('are grouped by module, in the order of the API', () => {
+		expect(groupPermissions(['billing:read', 'users:read', 'users:write'])).toEqual([
+			{ module: 'billing', permissions: ['billing:read'] },
+			{ module: 'users', permissions: ['users:read', 'users:write'] },
+		])
+		expect(groupPermissions([])).toEqual([])
 	})
 
-	it('moves to the first assigned role otherwise', () => {
-		expect(keepDefaultRole(['user_manager'], 'read_only_auditor')).toBe('user_manager')
-		expect(keepDefaultRole(['user_manager'], null)).toBe('user_manager')
+	it('a group is checked, unchecked or in between', () => {
+		const group = ['users:read', 'users:write']
+		expect(selectionState([], group)).toBe(false)
+		expect(selectionState(['users:read', 'audit:read'], group)).toBe('indeterminate')
+		expect(selectionState(['users:write', 'users:read'], group)).toBe(true)
 	})
 
-	it('is empty without roles', () => {
-		expect(keepDefaultRole([], 'user_manager')).toBeNull()
+	it('the super administrator is edited only by itself and keeps the way back', () => {
+		expect(canEditRole('super_admin', 'super_admin')).toBe(true)
+		expect(canEditRole('super_admin', 'user_manager')).toBe(false)
+		expect(canEditRole('user_manager', 'super_admin')).toBe(true)
+		expect(requiredPermissions('super_admin')).toEqual(['users:read', 'roles:write'])
+		expect(requiredPermissions('user_manager')).toEqual([])
+	})
+
+	it('toggling a group leaves the rest alone and repeats nothing', () => {
+		expect(togglePermissions(['audit:read', 'users:read'], ['users:read', 'users:write'], true)).toEqual(['audit:read', 'users:read', 'users:write'])
+		expect(togglePermissions(['audit:read', 'users:read'], ['users:read', 'users:write'], false)).toEqual(['audit:read'])
 	})
 })

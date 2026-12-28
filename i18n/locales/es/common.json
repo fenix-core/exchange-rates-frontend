@@ -24,7 +24,6 @@
 		"noResults": "Sin resultados.",
 		"signOut": "Cerrar sesión",
 		"signOutFailed": "No se pudo cerrar la sesión. Intenta de nuevo.",
-		"activeRole": "Rol activo",
 		"roleFailed": "No se pudo cambiar de rol. Intenta de nuevo.",
 		"language": "Idioma",
 		"darkMode": "Modo oscuro",
@@ -38,7 +37,11 @@
 		"policy": "Canales y eventos",
 		"security": "Seguridad",
 		"users": "Usuarios",
-		"roles": "Roles"
+		"roles": "Roles",
+		"switchRole": "Cambiar de rol. Actual: {role}",
+		"defaultRole": "Rol de inicio",
+		"startWithRole": "Iniciar siempre con este rol",
+		"defaultRoleSaved": "Desde tu próximo inicio de sesión entrarás como {role}"
 	},
 	"errors": {
 		"notFound": "Esta página no existe.",

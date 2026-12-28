@@ -10,6 +10,7 @@ const credentials = reactive({ email: '', password: '' })
 // Message key: the text follows the language.
 const errorKey = ref('')
 const submitting = ref(false)
+const passwordVisible = ref(false)
 
 const ERROR_MESSAGES: Record<number, string> = {
 	401: 'login.invalid',
@@ -48,7 +49,19 @@ async function submit() {
 				<UInput v-model="credentials.email" type="email" autocomplete="username" required autofocus size="lg" icon="i-lucide-mail" class="w-full" />
 			</UFormField>
 			<UFormField :label="$t('login.password')" name="password">
-				<UInput v-model="credentials.password" type="password" autocomplete="current-password" required size="lg" icon="i-lucide-lock" class="w-full" />
+				<UInput v-model="credentials.password" :type="passwordVisible ? 'text' : 'password'" autocomplete="current-password" required size="lg" icon="i-lucide-lock" class="w-full">
+					<template #trailing>
+						<UButton
+							color="neutral"
+							variant="link"
+							size="sm"
+							:icon="passwordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+							:aria-label="$t(passwordVisible ? 'login.hidePassword' : 'login.showPassword')"
+							:title="$t(passwordVisible ? 'login.hidePassword' : 'login.showPassword')"
+							@click="passwordVisible = !passwordVisible"
+						/>
+					</template>
+				</UInput>
 			</UFormField>
 			<UButton type="submit" block size="lg" :loading="submitting">
 				{{ $t('login.submit') }}

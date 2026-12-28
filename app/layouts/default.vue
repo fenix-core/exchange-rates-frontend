@@ -56,11 +56,13 @@ async function signOut() {
 			<div class="border-t border-default p-4">
 				<div class="mb-3 flex items-center gap-3">
 					<UAvatar :alt="user?.email" />
-					<p class="min-w-0 flex-1 truncate text-sm font-semibold" :title="user?.email">
-						{{ user?.email }}
-					</p>
+					<div class="min-w-0 flex-1">
+						<p class="truncate text-sm font-semibold" :title="user?.email">
+							{{ user?.email }}
+						</p>
+						<RoleSwitch />
+					</div>
 				</div>
-				<RoleSwitch class="mb-3" />
 				<UButton block color="neutral" variant="soft" icon="i-lucide-log-out" size="sm" @click="signOut">
 					{{ $t('nav.signOut') }}
 				</UButton>

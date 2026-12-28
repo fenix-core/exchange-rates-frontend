@@ -8,6 +8,7 @@ export interface AdminUser {
 	status: UserStatus
 	plan: string | null
 	staff_roles: string[]
+	default_role: string | null
 	last_login_at: string | null
 	created_at: string
 }
@@ -53,6 +54,11 @@ export interface StaffRole {
 	name: string
 	description: string | null
 	permissions: string[]
+}
+
+export interface Permission {
+	code: string
+	description: string
 }
 
 export interface Page<T> {
