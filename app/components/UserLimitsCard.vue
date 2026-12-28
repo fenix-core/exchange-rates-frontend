@@ -5,6 +5,8 @@ const props = defineProps<{ userId: string, limits: UserLimits }>()
 const emit = defineEmits<{ saved: [] }>()
 
 const api = useApi()
+const { t } = useI18n()
+const { formatQuota, formatDateTime } = useFormat()
 const { can } = usePermissions()
 const { saving, save } = useSave()
 
@@ -34,7 +36,7 @@ async function submit() {
 		monthly_quota: form.monthly,
 		trial_ends_at: trialEndFromInput(form.trialEnds, props.limits.trial_ends_at),
 	}
-	if (await save(`/api/admin/users/${props.userId}/limits`, body, 'Límites actualizados')) {
+	if (await save(`/api/admin/users/${props.userId}/limits`, body, t('limits.saved'))) {
 		open.value = false
 		emit('saved')
 	}
@@ -44,7 +46,7 @@ function origin(effective: number | null, planQuota: number | null | undefined):
 	if (planQuota === undefined) {
 		return ''
 	}
-	return ownQuota(effective, planQuota) === null ? 'Según el plan' : 'Límite propio'
+	return ownQuota(effective, planQuota) === null ? t('limits.fromPlan') : t('limits.own')
 }
 </script>
 
@@ -53,27 +55,27 @@ function origin(effective: number | null, planQuota: number | null | undefined):
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<div>
 				<h2 class="font-bold text-highlighted">
-					Plan y límites
+					{{ $t('limits.title') }}
 				</h2>
 				<p class="text-xs text-muted">
-					Peticiones a la API permitidas por período.
+					{{ $t('limits.description') }}
 				</p>
 			</div>
 			<UButton v-if="canEdit" color="neutral" variant="soft" icon="i-lucide-pencil" @click="edit">
-				Editar límites
+				{{ $t('limits.edit') }}
 			</UButton>
 		</div>
-		<UAlert v-if="error" class="mt-4" color="error" variant="subtle" role="alert" description="No se pudo cargar el plan; los límites no se pueden editar ahora." />
+		<UAlert v-if="error" class="mt-4" color="error" variant="subtle" role="alert" :description="$t('limits.planFailed')" />
 		<dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
 			<div>
 				<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-					Plan
+					{{ $t('limits.plan') }}
 				</dt>
 				<dd>{{ limits.plan_name ?? '—' }}</dd>
 			</div>
 			<div>
 				<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-					Límite diario
+					{{ $t('limits.daily') }}
 				</dt>
 				<dd>{{ formatQuota(limits.daily_quota) }}</dd>
 				<dd class="text-xs text-muted">
@@ -82,7 +84,7 @@ function origin(effective: number | null, planQuota: number | null | undefined):
 			</div>
 			<div>
 				<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-					Límite mensual
+					{{ $t('limits.monthly') }}
 				</dt>
 				<dd>{{ formatQuota(limits.monthly_quota) }}</dd>
 				<dd class="text-xs text-muted">
@@ -91,31 +93,31 @@ function origin(effective: number | null, planQuota: number | null | undefined):
 			</div>
 			<div>
 				<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-					Fin de la prueba
+					{{ $t('limits.trialEnd') }}
 				</dt>
 				<dd>{{ formatDateTime(limits.trial_ends_at) }}</dd>
 				<dd v-if="inTrial" class="text-xs text-success">
-					En prueba: sin límites hasta esa fecha
+					{{ $t('limits.inTrial') }}
 				</dd>
 			</div>
 		</dl>
 
-		<UModal v-model:open="open" title="Editar límites" description="Se aplican de inmediato a todas sus API keys.">
+		<UModal v-model:open="open" :title="$t('limits.edit')" :description="$t('limits.editDescription')">
 			<template #body>
 				<form id="user-limits" class="space-y-6" @submit.prevent="submit">
 					<QuotaField
 						v-model="form.daily"
-						label="Límite diario"
-						:null-label="`Usar el del plan (${formatQuota(plan?.daily_quota ?? null)})`"
+						:label="$t('limits.daily')"
+						:null-label="$t('limits.usePlan', { quota: formatQuota(plan?.daily_quota ?? null) })"
 						:suggested="plan?.daily_quota ?? 1000"
 					/>
 					<QuotaField
 						v-model="form.monthly"
-						label="Límite mensual"
-						:null-label="`Usar el del plan (${formatQuota(plan?.monthly_quota ?? null)})`"
+						:label="$t('limits.monthly')"
+						:null-label="$t('limits.usePlan', { quota: formatQuota(plan?.monthly_quota ?? null) })"
 						:suggested="plan?.monthly_quota ?? 10000"
 					/>
-					<UFormField label="Fin de la prueba" name="trial" help="Hasta el final de ese día (hora de Venezuela) no se aplican los límites. Vacío = sin prueba.">
+					<UFormField :label="$t('limits.trialEnd')" name="trial" :help="$t('limits.trialHelp')">
 						<UInput v-model="form.trialEnds" type="date" class="w-full" />
 					</UFormField>
 				</form>
@@ -123,10 +125,10 @@ function origin(effective: number | null, planQuota: number | null | undefined):
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
 					<UButton color="neutral" variant="ghost" @click="open = false">
-						Cancelar
+						{{ $t('common.cancel') }}
 					</UButton>
 					<UButton type="submit" form="user-limits" :loading="saving" :disabled="form.daily === undefined || form.monthly === undefined">
-						Guardar
+						{{ $t('common.save') }}
 					</UButton>
 				</div>
 			</template>

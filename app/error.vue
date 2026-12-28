@@ -3,14 +3,16 @@ import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
 
-const message = computed(() => {
-	if (props.error.statusCode === 404) {
-		return 'Esta página no existe.'
-	}
-	return props.error.statusCode === 403 || props.error.statusCode === 502
-		? props.error.statusMessage
-		: 'Ocurrió un error inesperado.'
-})
+const MESSAGES: Record<number, string> = {
+	403: 'errors.forbidden',
+	404: 'errors.notFound',
+	502: 'errors.unavailable',
+}
+const message = computed(() => MESSAGES[props.error.statusCode ?? 0] ?? 'errors.unexpected')
+
+// This page replaces `app.vue`, so it sets its own language and title.
+const { locale, t } = useI18n()
+useHead({ htmlAttrs: { lang: locale }, title: () => t('app.title') })
 </script>
 
 <template>
@@ -20,10 +22,10 @@ const message = computed(() => {
 				{{ error.statusCode }}
 			</p>
 			<h1 class="text-lg">
-				{{ message }}
+				{{ $t(message) }}
 			</h1>
 			<UButton @click="clearError({ redirect: '/' })">
-				Ir al inicio
+				{{ $t('errors.goHome') }}
 			</UButton>
 		</main>
 	</UApp>

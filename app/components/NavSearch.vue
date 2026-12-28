@@ -3,9 +3,10 @@ import type { NavEntry, NavLeaf } from '~/utils/nav'
 
 const props = defineProps<{ entries: NavEntry[] }>()
 
+const { t } = useI18n()
 const query = ref('')
 const input = useTemplateRef<{ inputRef: HTMLInputElement | null }>('input')
-const results = computed(() => searchNav(props.entries, query.value))
+const results = computed(() => searchNav(props.entries, query.value, t))
 
 async function open(leaf: NavLeaf | undefined) {
 	if (leaf) {
@@ -26,15 +27,15 @@ defineShortcuts({
 			ref="input"
 			v-model="query"
 			icon="i-lucide-search"
-			placeholder="Buscar en el menú…"
-			aria-label="Buscar en el menú"
+			:placeholder="$t('nav.searchPlaceholder')"
+			:aria-label="$t('nav.search')"
 			variant="soft"
 			class="w-full"
 			@keydown.esc="query = ''"
 			@keydown.enter="open(results[0])"
 		>
 			<template #trailing>
-				<UKbd value="meta" /><UKbd value="K" />
+				<span class="hidden items-center gap-0.5 sm:flex"><UKbd value="meta" /><UKbd value="K" /></span>
 			</template>
 		</UInput>
 		<div v-if="query.trim()" class="absolute inset-x-0 top-full z-30 mt-2 rounded-lg border border-default bg-default py-1 shadow-lg">
@@ -46,10 +47,10 @@ defineShortcuts({
 				@click="open(leaf)"
 			>
 				<UIcon :name="leaf.icon" class="size-4 text-dimmed" />
-				{{ leaf.label }}
+				{{ $t(leaf.label) }}
 			</button>
 			<p v-if="!results.length" class="px-3 py-2 text-sm text-muted">
-				Sin resultados.
+				{{ $t('nav.noResults') }}
 			</p>
 		</div>
 	</div>

@@ -8,7 +8,19 @@ export default defineNuxtConfig({
 
 	ssr: false,
 
-	modules: ['@nuxt/ui'],
+	modules: ['@nuxt/ui', '@nuxtjs/i18n'],
+
+	// Addresses are the same in every language; the choice is kept in a cookie
+	// (`app/plugins/language.ts`).
+	i18n: {
+		defaultLocale: 'es',
+		strategy: 'no_prefix',
+		locales: [
+			{ code: 'es', language: 'es', file: 'es.json' },
+			{ code: 'en', language: 'en', file: 'en.json' },
+		],
+		detectBrowserLanguage: false,
+	},
 
 	css: ['~/assets/css/main.css'],
 

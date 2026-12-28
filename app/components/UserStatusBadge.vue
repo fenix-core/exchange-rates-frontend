@@ -6,6 +6,6 @@ defineProps<{ status: UserStatus }>()
 
 <template>
 	<UBadge :color="USER_STATUS[status].color" variant="subtle" size="sm">
-		{{ USER_STATUS[status].label }}
+		{{ $t(USER_STATUS[status].label) }}
 	</UBadge>
 </template>

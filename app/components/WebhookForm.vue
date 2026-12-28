@@ -6,6 +6,7 @@ const emit = defineEmits<{ created: [] }>()
 
 const api = useApi()
 const toast = useToast()
+const { t } = useI18n()
 const saving = ref(false)
 const errorMessage = ref('')
 // Shown only once: the API never returns it again.
@@ -23,22 +24,22 @@ watch(open, (isOpen) => {
 })
 
 const PROBLEMS: Record<string, string> = {
-	'webhooks-unavailable': 'Los webhooks están desactivados en el servidor: falta su clave de firma.',
-	'invalid-body': 'La API rechazó los datos. Revisa la URL y los filtros.',
+	'webhooks-unavailable': 'webhookForm.unavailable',
+	'invalid-body': 'webhookForm.rejected',
 }
 
 function validate(): string {
 	if (!form.name.trim()) {
-		return 'Escribe un nombre.'
+		return t('webhookForm.nameRequired')
 	}
 	if (!isWebhookUrl(form.url)) {
-		return 'La URL debe empezar por https:// y no incluir usuario ni contraseña.'
+		return t('webhookForm.urlInvalid')
 	}
 	if (!form.events.length) {
-		return 'Activa al menos un evento.'
+		return t('webhookForm.eventRequired')
 	}
 	if ([form.providers, form.currencies].some(text => parseCodes(text).length > MAX_FILTER_ITEMS)) {
-		return `Cada filtro admite ${MAX_FILTER_ITEMS} códigos como máximo.`
+		return t('webhookForm.tooManyCodes', { max: MAX_FILTER_ITEMS })
 	}
 	return ''
 }
@@ -64,7 +65,7 @@ async function submit() {
 		emit('created')
 	}
 	catch (error) {
-		errorMessage.value = PROBLEMS[apiProblemCode(error) ?? ''] ?? 'No se pudo crear el webhook. Intenta de nuevo.'
+		errorMessage.value = t(PROBLEMS[apiProblemCode(error) ?? ''] ?? 'webhookForm.failed')
 	}
 	finally {
 		saving.value = false
@@ -74,10 +75,10 @@ async function submit() {
 async function copySecret() {
 	try {
 		await navigator.clipboard.writeText(secret.value)
-		toast.add({ title: 'Secreto copiado', color: 'success' })
+		toast.add({ title: t('webhookForm.copied'), color: 'success' })
 	}
 	catch {
-		toast.add({ title: 'No se pudo copiar. Selecciona el texto y cópialo a mano.', color: 'warning' })
+		toast.add({ title: t('webhookForm.copyFailed'), color: 'warning' })
 	}
 }
 </script>
@@ -85,50 +86,58 @@ async function copySecret() {
 <template>
 	<UModal
 		v-model:open="open"
-		:title="secret ? 'Webhook creado' : 'Nuevo webhook'"
-		:description="secret ? 'Guarda el secreto de firma ahora: no se volverá a mostrar.' : 'La API enviará un POST firmado a esta dirección con cada evento.'"
+		:title="$t(secret ? 'webhookForm.createdTitle' : 'webhooks.create')"
+		:description="$t(secret ? 'webhookForm.saveSecret' : 'webhookForm.intro')"
 		:dismissible="!secret && !saving"
 		:close="!secret && !saving"
 	>
 		<template #body>
 			<div v-if="secret" class="space-y-4">
 				<div class="flex gap-2">
-					<UInput :model-value="secret" readonly aria-label="Secreto de firma" class="flex-1 font-mono" />
+					<UInput :model-value="secret" readonly :aria-label="$t('webhookForm.secret')" class="flex-1 font-mono" />
 					<UButton color="neutral" variant="soft" icon="i-lucide-copy" @click="copySecret">
-						Copiar
+						{{ $t('webhookForm.copy') }}
 					</UButton>
 				</div>
-				<p class="text-sm text-muted">
-					El receptor debe comprobar que la cabecera <code>X-Signature</code> sea <code>sha256=</code> seguido del HMAC-SHA256 de <code>{X-Timestamp}.{cuerpo}</code> con este secreto.
-				</p>
+				<i18n-t keypath="webhookForm.verify" tag="p" scope="global" class="text-sm text-muted">
+					<template #header>
+						<code>X-Signature</code>
+					</template>
+					<template #prefix>
+						<code>sha256=</code>
+					</template>
+					<template #payload>
+						<code>{X-Timestamp}.{body}</code>
+					</template>
+				</i18n-t>
 			</div>
 			<form v-else id="webhook-form" class="space-y-5" novalidate @submit.prevent="submit">
 				<UAlert v-if="errorMessage" color="error" variant="subtle" role="alert" :description="errorMessage" />
-				<UFormField label="Nombre" name="name">
+				<UFormField :label="$t('webhookForm.name')" name="name">
 					<UInput v-model="form.name" :maxlength="MAX_WEBHOOK_NAME" class="w-full" />
 				</UFormField>
-				<UFormField label="URL" name="url">
+				<UFormField :label="$t('webhookForm.url')" name="url">
 					<UInput v-model="form.url" type="url" placeholder="https://" class="w-full" />
 				</UFormField>
 				<fieldset class="space-y-2">
 					<legend class="mb-2 text-sm font-medium">
-						Eventos
+						{{ $t('webhooks.events') }}
 					</legend>
 					<USwitch
 						v-for="(texts, event) in EVENT_TEXTS"
 						:key="event"
 						:model-value="form.events.includes(event)"
-						:label="texts.label"
+						:label="$t(texts.label)"
 						@update:model-value="checked => form.events = toggled(form.events, event, checked)"
 					/>
 					<p class="text-sm text-muted">
-						Con todos activados también recibirá los eventos que se agreguen más adelante.
+						{{ $t('webhookForm.laterEvents') }}
 					</p>
 				</fieldset>
-				<UFormField label="Proveedores" name="providers" help="Códigos separados por comas, como ve_bcv. Vacío = todos. La API no avisa si un código no existe.">
+				<UFormField :label="$t('webhooks.providers')" name="providers" :help="$t('webhookForm.providersHelp')">
 					<UInput v-model="form.providers" class="w-full" />
 				</UFormField>
-				<UFormField label="Monedas" name="currencies" help="Códigos separados por comas, como VES. Vacío = todas.">
+				<UFormField :label="$t('webhooks.currencies')" name="currencies" :help="$t('webhookForm.currenciesHelp')">
 					<UInput v-model="form.currencies" class="w-full" />
 				</UFormField>
 			</form>
@@ -136,14 +145,14 @@ async function copySecret() {
 		<template #footer>
 			<div class="flex w-full justify-end gap-2">
 				<UButton v-if="secret" @click="open = false">
-					Ya lo guardé
+					{{ $t('webhookForm.done') }}
 				</UButton>
 				<template v-else>
 					<UButton color="neutral" variant="ghost" :disabled="saving" @click="open = false">
-						Cancelar
+						{{ $t('common.cancel') }}
 					</UButton>
 					<UButton type="submit" form="webhook-form" :loading="saving">
-						Crear
+						{{ $t('webhookForm.submit') }}
 					</UButton>
 				</template>
 			</div>

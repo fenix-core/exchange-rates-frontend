@@ -5,12 +5,7 @@ const TIME_ZONE = 'America/Caracas'
 // Venezuela has no daylight saving time.
 const UTC_OFFSET = '-04:00'
 
-const numberFormat = new Intl.NumberFormat('es-VE')
 const dateFormat = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
-
-export function formatQuota(quota: number | null): string {
-	return quota === null ? 'Ilimitado' : numberFormat.format(quota)
-}
 
 // The API only returns the effective quota. A value equal to the plan's is
 // taken as inherited (`null`), so later plan changes keep reaching the user.

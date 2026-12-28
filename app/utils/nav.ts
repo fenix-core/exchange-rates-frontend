@@ -2,6 +2,7 @@ import type { Action } from './permissions'
 import { isAllowed } from './permissions'
 
 export interface NavLeaf {
+	// Message key.
 	label: string
 	icon: string
 	to: string
@@ -10,6 +11,7 @@ export interface NavLeaf {
 
 export interface NavGroup {
 	key: string
+	// Message key.
 	label: string
 	icon: string
 	children: NavLeaf[]
@@ -23,31 +25,31 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
 
 // Two-level menu (module → view). Add an entry only when its page exists.
 export const NAV: NavEntry[] = [
-	{ label: 'Inicio', icon: 'i-lucide-layout-dashboard', to: '/' },
+	{ label: 'nav.home', icon: 'i-lucide-layout-dashboard', to: '/' },
 	{
 		key: 'billing',
-		label: 'Facturación',
+		label: 'nav.billing',
 		icon: 'i-lucide-credit-card',
 		children: [
-			{ label: 'Planes', icon: 'i-lucide-layers', to: '/plans', action: 'plans:read' },
+			{ label: 'nav.plans', icon: 'i-lucide-layers', to: '/plans', action: 'plans:read' },
 		],
 	},
 	{
 		key: 'notifications',
-		label: 'Notificaciones',
+		label: 'nav.notifications',
 		icon: 'i-lucide-bell',
 		children: [
-			{ label: 'Webhooks', icon: 'i-lucide-webhook', to: '/webhooks', action: 'webhooks:read' },
-			{ label: 'Canales y eventos', icon: 'i-lucide-radio-tower', to: '/notification-policy', action: 'notifications:read' },
+			{ label: 'nav.webhooks', icon: 'i-lucide-webhook', to: '/webhooks', action: 'webhooks:read' },
+			{ label: 'nav.policy', icon: 'i-lucide-radio-tower', to: '/notification-policy', action: 'notifications:read' },
 		],
 	},
 	{
 		key: 'security',
-		label: 'Seguridad',
+		label: 'nav.security',
 		icon: 'i-lucide-shield',
 		children: [
-			{ label: 'Usuarios', icon: 'i-lucide-users', to: '/users', action: 'users:read' },
-			{ label: 'Roles', icon: 'i-lucide-key-round', to: '/roles', action: 'roles:read' },
+			{ label: 'nav.users', icon: 'i-lucide-users', to: '/users', action: 'users:read' },
+			{ label: 'nav.roles', icon: 'i-lucide-key-round', to: '/roles', action: 'roles:read' },
 		],
 	},
 ]
@@ -68,7 +70,7 @@ export function isActivePath(to: string, path: string): boolean {
 	return to === '/' ? path === '/' : path === to || path.startsWith(`${to}/`)
 }
 
-export function searchNav(entries: NavEntry[], query: string): NavLeaf[] {
+export function searchNav(entries: NavEntry[], query: string, translate: (key: string) => string): NavLeaf[] {
 	const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 	const wanted = normalize(query.trim())
 	if (!wanted) {
@@ -76,5 +78,5 @@ export function searchNav(entries: NavEntry[], query: string): NavLeaf[] {
 	}
 	return entries
 		.flatMap(entry => (isNavGroup(entry) ? entry.children : [entry]))
-		.filter(leaf => normalize(leaf.label).includes(wanted))
+		.filter(leaf => normalize(translate(leaf.label)).includes(wanted))
 }

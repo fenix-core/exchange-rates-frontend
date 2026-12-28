@@ -1,22 +1,24 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth' })
-useHead({ title: 'Iniciar sesión' })
+const { t } = useI18n()
+useHead({ title: () => t('login.title') })
 
 const route = useRoute()
 const { login } = useAuth()
 
 const credentials = reactive({ email: '', password: '' })
-const errorMessage = ref('')
+// Message key: the text follows the language.
+const errorKey = ref('')
 const submitting = ref(false)
 
 const ERROR_MESSAGES: Record<number, string> = {
-	401: 'Correo o contraseña incorrectos.',
-	403: 'Esta cuenta no puede iniciar sesión. Contacta a un administrador.',
-	429: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
+	401: 'login.invalid',
+	403: 'login.forbidden',
+	429: 'login.tooMany',
 }
 
 async function submit() {
-	errorMessage.value = ''
+	errorKey.value = ''
 	submitting.value = true
 	try {
 		await login(credentials.email.trim(), credentials.password)
@@ -24,7 +26,7 @@ async function submit() {
 	}
 	catch (error) {
 		const status = (error as { statusCode?: number }).statusCode ?? 0
-		errorMessage.value = ERROR_MESSAGES[status] ?? 'No se pudo iniciar sesión. Intenta de nuevo en unos minutos.'
+		errorKey.value = ERROR_MESSAGES[status] ?? 'login.failed'
 	}
 	finally {
 		submitting.value = false
@@ -35,21 +37,21 @@ async function submit() {
 <template>
 	<div>
 		<h1 class="text-2xl font-extrabold text-highlighted">
-			Iniciar sesión
+			{{ $t('login.title') }}
 		</h1>
 		<p class="mb-8 mt-1 text-sm text-muted">
-			Ingresa con tu cuenta de gestión.
+			{{ $t('login.intro') }}
 		</p>
 		<form class="space-y-5" @submit.prevent="submit">
-			<UAlert v-if="errorMessage" color="error" variant="subtle" role="alert" :description="errorMessage" />
-			<UFormField label="Correo electrónico" name="email">
+			<UAlert v-if="errorKey" color="error" variant="subtle" role="alert" :description="$t(errorKey)" />
+			<UFormField :label="$t('login.email')" name="email">
 				<UInput v-model="credentials.email" type="email" autocomplete="username" required autofocus size="lg" icon="i-lucide-mail" class="w-full" />
 			</UFormField>
-			<UFormField label="Contraseña" name="password">
+			<UFormField :label="$t('login.password')" name="password">
 				<UInput v-model="credentials.password" type="password" autocomplete="current-password" required size="lg" icon="i-lucide-lock" class="w-full" />
 			</UFormField>
 			<UButton type="submit" block size="lg" :loading="submitting">
-				Entrar
+				{{ $t('login.submit') }}
 			</UButton>
 		</form>
 	</div>

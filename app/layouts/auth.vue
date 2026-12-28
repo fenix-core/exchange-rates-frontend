@@ -7,17 +7,20 @@
 				<BrandLogo />
 				<div class="max-w-md">
 					<p class="text-4xl font-extrabold leading-tight">
-						Gestión de Tasas de Cambio
+						{{ $t('app.heading') }}
 					</p>
 					<p class="mt-4 text-teal-100/90">
-						Administra cuentas, roles y permisos de la plataforma.
+						{{ $t('app.tagline') }}
 					</p>
 				</div>
 				<span class="text-xs opacity-70">© {{ new Date().getFullYear() }} Fenix Core</span>
 			</div>
 		</aside>
 		<main class="relative flex items-center justify-center p-6 lg:p-12">
-			<ThemeSwitch class="absolute right-4 top-4" />
+			<div class="absolute right-4 top-4 flex items-center gap-1">
+				<LanguageSwitch />
+				<ThemeSwitch />
+			</div>
 			<div class="w-full max-w-md">
 				<BrandLogo class="mb-8 lg:hidden" />
 				<slot />

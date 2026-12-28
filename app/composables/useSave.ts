@@ -2,6 +2,7 @@
 export function useSave() {
 	const api = useApi()
 	const toast = useToast()
+	const { t } = useI18n()
 	const saving = ref(false)
 
 	async function save(url: string, body: Record<string, unknown> | undefined, success: string, method: 'PUT' | 'DELETE' = 'PUT'): Promise<boolean> {
@@ -12,7 +13,7 @@ export function useSave() {
 			return true
 		}
 		catch {
-			toast.add({ title: 'No se pudo guardar el cambio. Intenta de nuevo.', color: 'error' })
+			toast.add({ title: t('common.saveFailed'), color: 'error' })
 			return false
 		}
 		finally {

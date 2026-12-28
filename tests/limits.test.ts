@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatQuota, ownQuota, toDateInput, trialEndFromInput } from '../app/utils/limits'
+import { ownQuota, toDateInput, trialEndFromInput } from '../app/utils/limits'
 
 describe('ownQuota', () => {
 	it('treats values equal to the plan as inherited', () => {
@@ -8,13 +8,6 @@ describe('ownQuota', () => {
 		expect(ownQuota(500, 100)).toBe(500)
 		expect(ownQuota(0, 100)).toBe(0)
 		expect(ownQuota(500, null)).toBe(500)
-	})
-})
-
-describe('formatQuota', () => {
-	it('tells unlimited from zero', () => {
-		expect(formatQuota(null)).toBe('Ilimitado')
-		expect(formatQuota(0)).toBe('0')
 	})
 })
 
