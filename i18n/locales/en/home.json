@@ -1,6 +1,6 @@
 {
 	"home": {
-		"description": "What your account can access.",
+		"description": "What your current role can access.",
 		"noAccess": "Your account has no access to any admin module. Ask an administrator to assign you a role."
 	}
 }

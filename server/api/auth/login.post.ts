@@ -10,6 +10,8 @@ export default defineEventHandler(async (event) => {
 	try {
 		const tokens = await callApi<TokenPair>(event, '/auth/login', { method: 'POST', body: { email, password } })
 		await saveTokens(event, tokens)
+		// Every sign-in starts with the default role.
+		await saveActiveRole(event, undefined)
 		return await fetchSessionUser(event, tokens.access_token)
 	}
 	catch (error) {

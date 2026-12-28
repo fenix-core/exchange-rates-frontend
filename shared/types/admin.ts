@@ -22,6 +22,8 @@ export interface AdminUserDetail {
 	last_login_at: string | null
 	created_at: string
 	staff_roles: string[]
+	// Role the account starts with after signing in.
+	default_role: string | null
 	limits: UserLimits | null
 	api_keys: unknown[]
 }

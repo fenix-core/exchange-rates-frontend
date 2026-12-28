@@ -2,6 +2,9 @@
 export interface SessionUser {
 	id: string
 	email: string
-	// Staff permissions (`users:read`, …); empty for accounts without staff roles.
+	// Permissions of the active role (`users:read`, …); empty without staff roles.
 	permissions: string[]
+	// Every assigned staff role; the user works with one at a time.
+	roles: { code: string, name: string }[]
+	activeRole: string | null
 }

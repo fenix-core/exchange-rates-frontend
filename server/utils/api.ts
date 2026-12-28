@@ -13,6 +13,8 @@ interface ApiRequest {
 	query?: Record<string, unknown>
 	body?: Record<string, unknown>
 	accessToken?: string
+	// Role to act with; without it the API uses the account's default role.
+	staffRole?: string
 	timeoutMs?: number
 }
 
@@ -26,6 +28,9 @@ export async function callApi<T>(event: H3Event, path: string, request: ApiReque
 	}
 	if (request.accessToken) {
 		headers.authorization = `Bearer ${request.accessToken}`
+	}
+	if (request.staffRole) {
+		headers['x-staff-role'] = request.staffRole
 	}
 	return await $fetch<T>(path, {
 		baseURL: useRuntimeConfig(event).apiBaseUrl,

@@ -1,6 +1,6 @@
 {
 	"home": {
-		"description": "Accesos disponibles para tu cuenta.",
+		"description": "Accesos disponibles con tu rol actual.",
 		"noAccess": "Tu cuenta no tiene acceso a ningún módulo de gestión. Pide a un administrador que te asigne un rol."
 	}
 }
