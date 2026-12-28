@@ -22,7 +22,7 @@ pnpm dev                              # http://localhost:3000
 | `pnpm test` | Unit tests |
 | `pnpm typecheck` | `vue-tsc` over app + server |
 | `pnpm build` | Production build → `.output/` |
-| `docker build -t exchange-rates-frontend .` | Runtime image (port 3000, `GET /health`) |
+| `docker build -t exchange-rates-frontend .` | Runtime image (port 3000, `GET /health`, `GET /version`) |
 
 Production needs HTTPS: the session cookie is `Secure`. Run a single replica (see the ADR).
 
