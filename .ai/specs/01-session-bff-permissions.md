@@ -19,7 +19,8 @@ La app es una SPA. El navegador solo habla con su servidor Nitro (BFF), y este c
 ## Permisos
 
 - Cada acción de la app tiene su entrada en `app/utils/permissions.ts`, con el permiso que la API exige hoy. Si la API separa un permiso, se cambia solo ese valor.
-- `GET /admin/me` entrega los permisos. El menú, la entrada a cada página y los botones se filtran con ellos.
+- **Un rol a la vez:** la cuenta entra con su rol predeterminado y cambia en el menú lateral si tiene varios. `POST /api/auth/role` guarda el rol activo en la cookie sellada y el BFF lo envía en `X-Staff-Role`. Al cambiar se recarga la app; si le quitan el rol activo, vuelve al predeterminado.
+- `GET /admin/me` entrega los roles y los permisos del activo. El menú, la entrada a cada página y los botones se filtran con ellos.
 - Ocultar no protege: **quien autoriza es la API**.
 
 ## Cabeceras

@@ -7,7 +7,8 @@ const WEBHOOK_TEST_PATH = /^\/admin\/webhooks\/\d+\/test$/
 const WEBHOOK_TEST_TIMEOUT_MS = 30_000
 const METHODS = ['GET', 'DELETE', ...METHODS_WITH_BODY]
 
-// Forwards `/api/admin/**` to the API's `/admin/**` with the session's token.
+// Forwards `/api/admin/**` to the API's `/admin/**` with the session's token
+// and active role.
 // The API decides what each account may do.
 export default defineEventHandler(async (event) => {
 	const path = adminApiPath(getRouterParam(event, 'path'))
@@ -24,6 +25,7 @@ export default defineEventHandler(async (event) => {
 			query: getQuery(event),
 			body: METHODS_WITH_BODY.includes(event.method) ? await readBody(event) : undefined,
 			accessToken,
+			staffRole: await readActiveRole(event),
 			timeoutMs: WEBHOOK_TEST_PATH.test(path) ? WEBHOOK_TEST_TIMEOUT_MS : undefined,
 		})
 	}

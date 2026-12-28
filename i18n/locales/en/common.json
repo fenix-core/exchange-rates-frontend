@@ -24,6 +24,8 @@
 		"noResults": "No results.",
 		"signOut": "Sign out",
 		"signOutFailed": "Could not sign out. Try again.",
+		"activeRole": "Active role",
+		"roleFailed": "Could not switch roles. Try again.",
 		"language": "Language",
 		"darkMode": "Dark mode",
 		"toLight": "Switch to light mode",

@@ -6,3 +6,9 @@ export const ROLE_TEXTS: Record<string, { name: string, description: string }> =
 	billing_manager: { name: 'roles.billingManager', description: 'roles.billingManagerText' },
 	read_only_auditor: { name: 'roles.auditor', description: 'roles.auditorText' },
 }
+
+// Default role after changing the assigned ones: the current one while it is
+// still assigned, else the first.
+export function keepDefaultRole(assigned: string[], current: string | null): string | null {
+	return current && assigned.includes(current) ? current : assigned[0] ?? null
+}

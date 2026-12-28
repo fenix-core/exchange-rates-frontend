@@ -28,11 +28,14 @@ const canChangeStatus = computed(() => can('users:status') && !isSelf.value)
 const canChangeRoles = computed(() => can('users:roles') && !isSelf.value)
 
 const selectedRoles = ref<string[]>([])
+const defaultRole = ref<string | null>(null)
 watch(account, (value) => {
 	selectedRoles.value = [...value?.staff_roles ?? []]
+	defaultRole.value = value?.default_role ?? null
 }, { immediate: true })
 const rolesChanged = computed(() =>
-	[...selectedRoles.value].sort().join() !== [...account.value?.staff_roles ?? []].sort().join())
+	[...selectedRoles.value].sort().join() !== [...account.value?.staff_roles ?? []].sort().join()
+	|| defaultRole.value !== (account.value?.default_role ?? null))
 
 const { saving, save: saveChange } = useSave()
 async function save(path: string, body: Record<string, unknown>, success: string) {
@@ -62,6 +65,7 @@ async function changeStatus(action: typeof STATUS_ACTIONS[number]) {
 
 function toggleRole(code: string, checked: boolean) {
 	selectedRoles.value = checked ? [...selectedRoles.value, code] : selectedRoles.value.filter(role => role !== code)
+	defaultRole.value = keepDefaultRole(selectedRoles.value, defaultRole.value)
 }
 </script>
 
@@ -151,13 +155,13 @@ function toggleRole(code: string, checked: boolean) {
 						icon="i-lucide-save"
 						:disabled="!rolesChanged"
 						:loading="saving"
-						@click="save('staff-roles', { roles: selectedRoles }, $t('users.rolesSaved'))"
+						@click="save('staff-roles', { roles: selectedRoles, default_role: defaultRole }, $t('users.rolesSaved'))"
 					>
 						{{ $t('users.saveRoles') }}
 					</UButton>
 				</div>
 				<ul class="divide-y divide-default">
-					<li v-for="role in data?.roles" :key="role.code" class="px-6 py-4">
+					<li v-for="role in data?.roles" :key="role.code" class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
 						<USwitch
 							:model-value="selectedRoles.includes(role.code)"
 							:label="roleName(role.code, role.name)"
@@ -165,6 +169,21 @@ function toggleRole(code: string, checked: boolean) {
 							:disabled="!canChangeRoles || saving"
 							@update:model-value="checked => toggleRole(role.code, checked)"
 						/>
+						<UBadge v-if="defaultRole === role.code" color="primary" variant="subtle" icon="i-lucide-star">
+							{{ $t('users.defaultRole') }}
+						</UBadge>
+						<UButton
+							v-else-if="canChangeRoles && selectedRoles.includes(role.code)"
+							color="neutral"
+							variant="ghost"
+							size="xs"
+							icon="i-lucide-star"
+							:disabled="saving"
+							:aria-label="$t('users.makeRoleDefault', { role: roleName(role.code, role.name) })"
+							@click="defaultRole = role.code"
+						>
+							{{ $t('users.makeDefault') }}
+						</UButton>
 					</li>
 				</ul>
 			</section>

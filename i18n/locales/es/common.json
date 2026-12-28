@@ -24,6 +24,8 @@
 		"noResults": "Sin resultados.",
 		"signOut": "Cerrar sesión",
 		"signOutFailed": "No se pudo cerrar la sesión. Intenta de nuevo.",
+		"activeRole": "Rol activo",
+		"roleFailed": "No se pudo cambiar de rol. Intenta de nuevo.",
 		"language": "Idioma",
 		"darkMode": "Modo oscuro",
 		"toLight": "Cambiar a modo claro",

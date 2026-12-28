@@ -6,6 +6,8 @@ interface SessionData {
 	accessToken?: string
 	accessExpiresAt?: number
 	refreshToken?: string
+	// Unset until the user switches: the API then applies the default role.
+	activeRole?: string
 }
 
 const MIN_PASSWORD_LENGTH = 32
@@ -52,6 +54,16 @@ export async function readRefreshToken(event: H3Event): Promise<string | undefin
 		return undefined
 	}
 	return (await openSession(event)).data.refreshToken
+}
+
+// Call after `requireAccessToken`, which guarantees a session.
+export async function readActiveRole(event: H3Event): Promise<string | undefined> {
+	return (await openSession(event)).data.activeRole
+}
+
+export async function saveActiveRole(event: H3Event, activeRole: string | undefined) {
+	const session = await openSession(event)
+	await session.update({ activeRole })
 }
 
 export async function endSession(event: H3Event) {

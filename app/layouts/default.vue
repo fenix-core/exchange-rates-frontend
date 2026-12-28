@@ -60,6 +60,7 @@ async function signOut() {
 						{{ user?.email }}
 					</p>
 				</div>
+				<RoleSwitch class="mb-3" />
 				<UButton block color="neutral" variant="soft" icon="i-lucide-log-out" size="sm" @click="signOut">
 					{{ $t('nav.signOut') }}
 				</UButton>
