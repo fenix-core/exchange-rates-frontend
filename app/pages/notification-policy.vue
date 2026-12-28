@@ -2,9 +2,11 @@
 import type { NotificationPolicy } from '#shared/types/admin'
 
 definePageMeta({ action: 'notifications:read' })
-useHead({ title: 'Canales y eventos' })
+const { t } = useI18n()
+useHead({ title: () => t('nav.policy') })
 
 const api = useApi()
+const { channelLabel, eventLabel, eventDescription } = useApiTexts()
 const { can } = usePermissions()
 const { saving, save } = useSave()
 const canEdit = can('notifications:write')
@@ -27,7 +29,7 @@ const same = (a: string[], b: string[] = []) => [...a].sort().join() === [...b].
 const changed = computed(() => !same(channels.value, policy.value?.global.channels) || !same(events.value, policy.value?.global.events))
 
 async function submit() {
-	if (await save('/api/admin/notification-policy', { channels: channels.value, events: events.value }, 'Notificaciones actualizadas')) {
+	if (await save('/api/admin/notification-policy', { channels: channels.value, events: events.value }, t('policy.saved'))) {
 		await refresh()
 	}
 }
@@ -35,12 +37,12 @@ async function submit() {
 
 <template>
 	<div class="space-y-5">
-		<PageHeader title="Canales y eventos" description="Qué eventos se notifican y por dónde. Se aplica a todos los proveedores sin configuración propia.">
+		<PageHeader :title="$t('nav.policy')" :description="$t('policy.description')">
 			<UButton v-if="canEdit" icon="i-lucide-save" :disabled="!changed" :loading="saving" @click="submit">
-				Guardar
+				{{ $t('common.save') }}
 			</UButton>
 		</PageHeader>
-		<UAlert v-if="error" color="error" variant="subtle" role="alert" description="No se pudo cargar la configuración. Intenta de nuevo." />
+		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('policy.loadFailed')" />
 		<USkeleton v-else-if="!policy" class="h-48 rounded-2xl" />
 		<template v-else>
 			<UAlert
@@ -48,12 +50,12 @@ async function submit() {
 				color="warning"
 				variant="subtle"
 				icon="i-lucide-triangle-alert"
-				description="Sin canales o sin eventos activados no se envía ninguna notificación."
+				:description="$t('policy.nothingSent')"
 			/>
 			<div class="grid gap-4 lg:grid-cols-2">
 				<section class="rounded-2xl border border-default bg-default p-6">
 					<h2 class="mb-4 font-bold text-highlighted">
-						Canales
+						{{ $t('policy.channels') }}
 					</h2>
 					<div class="space-y-4">
 						<USwitch
@@ -61,7 +63,7 @@ async function submit() {
 							:key="channel"
 							:model-value="channels.includes(channel)"
 							:label="channelLabel(channel)"
-							:description="policy.available_channels.includes(channel) ? undefined : 'No disponible en este servidor.'"
+							:description="policy.available_channels.includes(channel) ? undefined : $t('policy.channelUnavailable')"
 							:disabled="!canEdit || saving"
 							@update:model-value="checked => channels = toggled(channels, channel, checked)"
 						/>
@@ -69,7 +71,7 @@ async function submit() {
 				</section>
 				<section class="rounded-2xl border border-default bg-default p-6">
 					<h2 class="mb-4 font-bold text-highlighted">
-						Eventos
+						{{ $t('webhooks.events') }}
 					</h2>
 					<div class="space-y-4">
 						<USwitch
@@ -77,7 +79,7 @@ async function submit() {
 							:key="event"
 							:model-value="events.includes(event)"
 							:label="eventLabel(event)"
-							:description="EVENT_TEXTS[event]?.description"
+							:description="eventDescription(event)"
 							:disabled="!canEdit || saving"
 							@update:model-value="checked => events = toggled(events, event, checked)"
 						/>

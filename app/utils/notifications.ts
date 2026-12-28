@@ -5,36 +5,29 @@ export const MAX_FILTER_ITEMS = 50
 export const MAX_WEBHOOK_NAME = 100
 export const MAX_WEBHOOK_URL = 2048
 
+// Message keys of each event.
 export const EVENT_TEXTS: Record<string, { label: string, description: string }> = {
-	'rate.published': { label: 'Tasa publicada', description: 'Se obtuvo una tasa nueva, aunque todavía no esté vigente.' },
-	'rate.effective': { label: 'Tasa vigente', description: 'Una tasa entró en vigencia.' },
-	'provider.fetch_failed': { label: 'Fallo de proveedor', description: 'No se pudieron obtener las tasas de un proveedor.' },
+	'rate.published': { label: 'events.published', description: 'events.publishedText' },
+	'rate.effective': { label: 'events.effective', description: 'events.effectiveText' },
+	'provider.fetch_failed': { label: 'events.fetchFailed', description: 'events.fetchFailedText' },
 }
 
-const CHANNEL_LABELS: Record<string, string> = {
-	webhook: 'Webhooks',
-	sse: 'Eventos en vivo (SSE)',
-	web_push: 'Notificaciones del navegador',
-	push: 'Notificaciones móviles',
-	telegram: 'Telegram',
-	discord: 'Discord',
-	slack: 'Slack',
-	email: 'Correo electrónico',
+export const CHANNEL_TEXTS: Record<string, string> = {
+	webhook: 'channels.webhook',
+	sse: 'channels.sse',
+	web_push: 'channels.webPush',
+	push: 'channels.push',
+	email: 'channels.email',
 }
 
+export const CHANNEL_BRANDS: Record<string, string> = { telegram: 'Telegram', discord: 'Discord', slack: 'Slack' }
+
+// `label` is a message key.
 export const DELIVERY_RESULT: Record<DeliveryResult, { label: string, color: 'success' | 'warning' | 'error' | 'neutral' }> = {
-	pending: { label: 'Pendiente', color: 'neutral' },
-	retrying: { label: 'Reintentando', color: 'warning' },
-	success: { label: 'Entregado', color: 'success' },
-	dead_letter: { label: 'Fallido', color: 'error' },
-}
-
-export function eventLabel(event: string): string {
-	return EVENT_TEXTS[event]?.label ?? event
-}
-
-export function channelLabel(channel: string): string {
-	return CHANNEL_LABELS[channel] ?? channel
+	pending: { label: 'deliveries.pending', color: 'neutral' },
+	retrying: { label: 'deliveries.retrying', color: 'warning' },
+	success: { label: 'deliveries.success', color: 'success' },
+	dead_letter: { label: 'deliveries.failed', color: 'error' },
 }
 
 // Codes separated by commas or spaces, without duplicates.

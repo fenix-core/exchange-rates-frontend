@@ -4,6 +4,6 @@ defineProps<{ active: boolean }>()
 
 <template>
 	<UBadge :color="active ? 'success' : 'neutral'" variant="subtle" size="sm">
-		{{ active ? 'Activo' : 'Desactivado' }}
+		{{ $t(active ? 'webhooks.active' : 'webhooks.inactive') }}
 	</UBadge>
 </template>

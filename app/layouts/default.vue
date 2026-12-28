@@ -2,6 +2,7 @@
 const { user, logout } = useAuth()
 const route = useRoute()
 const toast = useToast()
+const { t } = useI18n()
 
 const entries = computed(() => visibleNav(NAV, user.value?.permissions ?? []))
 
@@ -23,7 +24,7 @@ async function signOut() {
 		await navigateTo('/login')
 	}
 	catch {
-		toast.add({ title: 'No se pudo cerrar la sesión. Intenta de nuevo.', color: 'error' })
+		toast.add({ title: t('nav.signOutFailed'), color: 'error' })
 	}
 }
 </script>
@@ -37,9 +38,9 @@ async function signOut() {
 			<div class="flex h-16 items-center border-b border-default px-5">
 				<BrandLogo />
 			</div>
-			<nav class="flex-1 overflow-y-auto px-3 py-5" aria-label="Menú principal">
+			<nav class="flex-1 overflow-y-auto px-3 py-5" :aria-label="$t('nav.main')">
 				<p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-dimmed">
-					Menú principal
+					{{ $t('nav.main') }}
 				</p>
 				<ul class="space-y-1">
 					<li v-for="entry in entries" :key="entry.label">
@@ -60,7 +61,7 @@ async function signOut() {
 					</p>
 				</div>
 				<UButton block color="neutral" variant="soft" icon="i-lucide-log-out" size="sm" @click="signOut">
-					Cerrar sesión
+					{{ $t('nav.signOut') }}
 				</UButton>
 			</div>
 		</aside>
@@ -68,13 +69,13 @@ async function signOut() {
 		<div v-if="isSidebarOpen" class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="isSidebarOpen = false" />
 
 		<div class="flex min-h-dvh flex-col transition-[padding]" :class="{ 'lg:pl-64': !isSidebarCollapsed }">
-			<header class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-default bg-default/80 px-4 backdrop-blur lg:px-8">
+			<header class="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-default bg-default/80 sm:gap-4 px-4 backdrop-blur lg:px-8">
 				<UButton
 					class="lg:hidden"
 					color="neutral"
 					variant="ghost"
 					icon="i-lucide-menu"
-					aria-label="Abrir menú"
+					:aria-label="$t('nav.open')"
 					@click="isSidebarOpen = true"
 				/>
 				<UButton
@@ -82,11 +83,14 @@ async function signOut() {
 					color="neutral"
 					variant="ghost"
 					:icon="isSidebarCollapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
-					:aria-label="isSidebarCollapsed ? 'Mostrar menú' : 'Ocultar menú'"
+					:aria-label="$t(isSidebarCollapsed ? 'nav.show' : 'nav.hide')"
 					@click="isSidebarCollapsed = !isSidebarCollapsed"
 				/>
 				<NavSearch :entries="entries" />
-				<ThemeSwitch class="ml-auto" />
+				<div class="ml-auto flex items-center gap-1">
+					<LanguageSwitch />
+					<ThemeSwitch />
+				</div>
 			</header>
 			<main class="flex-1 p-4 lg:p-8">
 				<slot />

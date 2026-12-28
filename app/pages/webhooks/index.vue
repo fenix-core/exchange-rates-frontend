@@ -2,8 +2,10 @@
 import type { Webhook } from '#shared/types/admin'
 
 definePageMeta({ action: 'webhooks:read' })
-useHead({ title: 'Webhooks' })
+const { t } = useI18n()
+useHead({ title: () => t('nav.webhooks') })
 
+const { eventLabel } = useApiTexts()
 const api = useApi()
 const { can } = usePermissions()
 const creating = ref(false)
@@ -16,17 +18,17 @@ const { data: webhooks, error, refresh } = useAsyncData('webhooks', async () => 
 
 <template>
 	<div class="space-y-5">
-		<PageHeader title="Webhooks" description="Direcciones que reciben los eventos de tasas y proveedores.">
+		<PageHeader :title="$t('nav.webhooks')" :description="$t('webhooks.description')">
 			<UButton v-if="can('webhooks:create')" icon="i-lucide-plus" @click="creating = true">
-				Nuevo webhook
+				{{ $t('webhooks.create') }}
 			</UButton>
 		</PageHeader>
 
-		<UAlert v-if="error" color="error" variant="subtle" role="alert" description="No se pudieron cargar los webhooks. Intenta de nuevo." />
+		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('webhooks.loadFailed')" />
 		<USkeleton v-else-if="!webhooks" class="h-48 rounded-2xl" />
 		<div v-else-if="!webhooks.length" class="rounded-2xl border border-default bg-default px-5 py-12 text-center text-sm text-muted">
 			<UIcon name="i-lucide-webhook" class="mx-auto mb-2 block size-8 text-dimmed" />
-			Todavía no hay webhooks.
+			{{ $t('webhooks.empty') }}
 		</div>
 		<div v-else class="overflow-hidden rounded-2xl border border-default bg-default">
 			<!-- Small screens: one tappable card per webhook instead of a wide table. -->
@@ -41,7 +43,7 @@ const { data: webhooks, error, refresh } = useAsyncData('webhooks', async () => 
 								{{ webhook.url }}
 							</p>
 							<p class="text-xs text-muted">
-								Eventos: {{ webhook.events.map(eventLabel).join(', ') || 'Todos' }}
+								{{ $t('webhooks.eventList', { events: webhook.events.map(eventLabel).join(', ') || $t('common.all') }) }}
 							</p>
 							<WebhookStatusBadge :active="webhook.is_active" />
 						</div>
@@ -53,16 +55,16 @@ const { data: webhooks, error, refresh } = useAsyncData('webhooks', async () => 
 				<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 					<tr>
 						<th class="px-5 py-3 font-semibold">
-							Webhook
+							{{ $t('webhooks.webhook') }}
 						</th>
 						<th class="px-5 py-3 font-semibold">
-							Eventos
+							{{ $t('webhooks.events') }}
 						</th>
 						<th class="px-5 py-3 font-semibold">
-							Estado
+							{{ $t('common.status') }}
 						</th>
 						<th class="px-5 py-3 text-right font-semibold">
-							Acciones
+							{{ $t('common.actions') }}
 						</th>
 					</tr>
 				</thead>
@@ -77,13 +79,13 @@ const { data: webhooks, error, refresh } = useAsyncData('webhooks', async () => 
 							</p>
 						</td>
 						<td class="px-5 py-3">
-							{{ webhook.events.map(eventLabel).join(', ') || 'Todos' }}
+							{{ webhook.events.map(eventLabel).join(', ') || $t('common.all') }}
 						</td>
 						<td class="px-5 py-3">
 							<WebhookStatusBadge :active="webhook.is_active" />
 						</td>
 						<td class="px-5 py-3 text-right">
-							<UButton :to="`/webhooks/${webhook.id}`" color="neutral" variant="ghost" icon="i-lucide-eye" size="sm" :aria-label="`Ver ${webhook.name}`" />
+							<UButton :to="`/webhooks/${webhook.id}`" color="neutral" variant="ghost" icon="i-lucide-eye" size="sm" :aria-label="$t('common.view', { name: webhook.name })" />
 						</td>
 					</tr>
 				</tbody>

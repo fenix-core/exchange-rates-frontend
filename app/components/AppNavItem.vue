@@ -24,7 +24,7 @@ const linkClass = (to: string) => isActivePath(to, route.path)
 		@click="emit('navigate')"
 	>
 		<UIcon :name="leaf.icon" class="size-5 shrink-0" />
-		{{ leaf.label }}
+		{{ $t(leaf.label) }}
 	</NuxtLink>
 
 	<div v-else-if="group">
@@ -36,7 +36,7 @@ const linkClass = (to: string) => isActivePath(to, route.path)
 			@click="emit('toggle', group.key)"
 		>
 			<UIcon :name="group.icon" class="size-5 shrink-0" />
-			<span class="flex-1 text-left">{{ group.label }}</span>
+			<span class="flex-1 text-left">{{ $t(group.label) }}</span>
 			<UIcon name="i-lucide-chevron-down" class="size-4 shrink-0 text-dimmed transition-transform" :class="{ 'rotate-180': isOpen }" />
 		</button>
 		<ul v-show="isOpen" class="my-1 ml-5 space-y-1 border-l border-default pl-3">
@@ -48,7 +48,7 @@ const linkClass = (to: string) => isActivePath(to, route.path)
 					@click="emit('navigate')"
 				>
 					<UIcon :name="child.icon" class="size-4 shrink-0" />
-					{{ child.label }}
+					{{ $t(child.label) }}
 				</NuxtLink>
 			</li>
 		</ul>

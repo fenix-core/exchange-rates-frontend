@@ -28,7 +28,7 @@ const usesNull = computed({
 			@update:model-value="value => model = Number.isFinite(value) ? value : undefined"
 		/>
 		<p v-if="model === 0" class="text-xs text-warning">
-			Con 0 se rechazan todas las peticiones.
+			{{ $t('limits.zero') }}
 		</p>
 	</fieldset>
 </template>

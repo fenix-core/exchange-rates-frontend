@@ -2,9 +2,11 @@
 import type { Plan } from '#shared/types/admin'
 
 definePageMeta({ action: 'plans:read' })
-useHead({ title: 'Planes' })
+const { t } = useI18n()
+useHead({ title: () => t('nav.plans') })
 
 const api = useApi()
+const { formatQuota } = useFormat()
 const { can } = usePermissions()
 const { saving, save } = useSave()
 const { data: plans, error, refresh } = useAsyncData('plans', async () => (await api<{ data: Plan[] }>('/api/admin/plans')).data)
@@ -25,7 +27,7 @@ async function submit() {
 		return
 	}
 	const body = { daily_quota: form.daily, monthly_quota: form.monthly, trial_days: form.trialDays }
-	if (await save(`/api/admin/plans/${editing.value.code}`, body, 'Plan actualizado')) {
+	if (await save(`/api/admin/plans/${editing.value.code}`, body, t('plans.saved'))) {
 		editing.value = null
 		await refresh()
 	}
@@ -34,8 +36,8 @@ async function submit() {
 
 <template>
 	<div class="space-y-5">
-		<PageHeader title="Planes" description="Límites de peticiones y días de prueba de cada plan." />
-		<UAlert v-if="error" color="error" variant="subtle" role="alert" description="No se pudieron cargar los planes. Intenta de nuevo." />
+		<PageHeader :title="$t('nav.plans')" :description="$t('plans.description')" />
+		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('plans.loadFailed')" />
 		<div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 			<USkeleton v-if="!plans" class="h-56 rounded-2xl" />
 			<section v-for="plan in plans" :key="plan.code" class="flex flex-col rounded-2xl border border-default bg-default p-6">
@@ -49,13 +51,13 @@ async function submit() {
 						</p>
 					</div>
 					<UBadge v-if="plan.is_default" variant="subtle" size="sm">
-						Predeterminado
+						{{ $t('plans.default') }}
 					</UBadge>
 				</div>
 				<dl class="my-5 flex-1 space-y-2 text-sm">
 					<div class="flex justify-between gap-4">
 						<dt class="text-muted">
-							Límite diario
+							{{ $t('limits.daily') }}
 						</dt>
 						<dd class="font-medium">
 							{{ formatQuota(plan.daily_quota) }}
@@ -63,7 +65,7 @@ async function submit() {
 					</div>
 					<div class="flex justify-between gap-4">
 						<dt class="text-muted">
-							Límite mensual
+							{{ $t('limits.monthly') }}
 						</dt>
 						<dd class="font-medium">
 							{{ formatQuota(plan.monthly_quota) }}
@@ -71,7 +73,7 @@ async function submit() {
 					</div>
 					<div class="flex justify-between gap-4">
 						<dt class="text-muted">
-							Días de prueba
+							{{ $t('plans.trialDays') }}
 						</dt>
 						<dd class="font-medium">
 							{{ plan.trial_days }}
@@ -79,7 +81,7 @@ async function submit() {
 					</div>
 					<div v-if="plan.price_usd !== null" class="flex justify-between gap-4">
 						<dt class="text-muted">
-							Precio
+							{{ $t('plans.price') }}
 						</dt>
 						<dd class="font-medium">
 							{{ plan.price_usd }} USD
@@ -87,22 +89,22 @@ async function submit() {
 					</div>
 				</dl>
 				<UButton v-if="can('plans:write')" block color="neutral" variant="soft" icon="i-lucide-pencil" @click="edit(plan)">
-					Editar límites
+					{{ $t('limits.edit') }}
 				</UButton>
 			</section>
 		</div>
 
 		<UModal
 			:open="editing !== null"
-			:title="`Editar plan ${editing?.name}`"
-			description="Afecta a todos los usuarios del plan sin límites propios, en un minuto como máximo."
+			:title="$t('plans.edit', { name: editing?.name })"
+			:description="$t('plans.editDescription')"
 			@update:open="open => { if (!open) editing = null }"
 		>
 			<template #body>
 				<form id="plan-limits" class="space-y-6" @submit.prevent="submit">
-					<QuotaField v-model="form.daily" label="Límite diario" null-label="Ilimitado" :suggested="editing?.daily_quota ?? 1000" />
-					<QuotaField v-model="form.monthly" label="Límite mensual" null-label="Ilimitado" :suggested="editing?.monthly_quota ?? 10000" />
-					<UFormField label="Días de prueba" name="trial-days" help="Solo para cuentas nuevas. Durante la prueba no se aplican los límites.">
+					<QuotaField v-model="form.daily" :label="$t('limits.daily')" :null-label="$t('limits.unlimited')" :suggested="editing?.daily_quota ?? 1000" />
+					<QuotaField v-model="form.monthly" :label="$t('limits.monthly')" :null-label="$t('limits.unlimited')" :suggested="editing?.monthly_quota ?? 10000" />
+					<UFormField :label="$t('plans.trialDays')" name="trial-days" :help="$t('plans.trialHelp')">
 						<UInputNumber
 							:model-value="form.trialDays"
 							:min="0"
@@ -117,10 +119,10 @@ async function submit() {
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
 					<UButton color="neutral" variant="ghost" @click="editing = null">
-						Cancelar
+						{{ $t('common.cancel') }}
 					</UButton>
 					<UButton type="submit" form="plan-limits" :loading="saving" :disabled="!isValid">
-						Guardar
+						{{ $t('common.save') }}
 					</UButton>
 				</div>
 			</template>

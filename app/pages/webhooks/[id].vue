@@ -6,6 +6,9 @@ definePageMeta({ action: 'webhooks:read' })
 const route = useRoute('webhooks-id')
 const api = useApi()
 const toast = useToast()
+const { t } = useI18n()
+const { formatDateTime } = useFormat()
+const { eventLabel } = useApiTexts()
 const { can } = usePermissions()
 const { saving, save } = useSave()
 
@@ -18,7 +21,7 @@ const { data, error, status, refresh } = useAsyncData(`webhook-${route.params.id
 	return { webhook: webhook.data, deliveries: deliveries.data }
 })
 const webhook = computed(() => data.value?.webhook)
-useHead({ title: () => webhook.value?.name ?? 'Webhook' })
+useHead({ title: () => webhook.value?.name ?? t('webhooks.webhook') })
 const canTest = computed(() => can('webhooks:test') && webhook.value?.is_active === true)
 const canDeactivate = computed(() => can('webhooks:deactivate') && webhook.value?.is_active === true)
 
@@ -31,7 +34,7 @@ async function sendTest() {
 		testResult.value = (await api<{ data: WebhookTestResult }>(`${url}/test`, { method: 'POST' })).data
 	}
 	catch {
-		toast.add({ title: 'No se pudo enviar la prueba. Intenta de nuevo.', color: 'error' })
+		toast.add({ title: t('webhooks.testFailed'), color: 'error' })
 	}
 	finally {
 		testing.value = false
@@ -42,12 +45,12 @@ const testMessage = computed(() => {
 	if (!result) {
 		return ''
 	}
-	return [result.response_code && `Respuesta HTTP ${result.response_code}`, result.error, result.response_body].filter(Boolean).join(' · ')
+	return [result.response_code && t('webhooks.httpResponse', { code: result.response_code }), result.error, result.response_body].filter(Boolean).join(' · ')
 })
 
 const confirming = ref(false)
 async function deactivate() {
-	if (await save(url, undefined, 'Webhook desactivado', 'DELETE')) {
+	if (await save(url, undefined, t('webhooks.deactivated'), 'DELETE')) {
 		confirming.value = false
 		testResult.value = null
 		await refresh()
@@ -58,7 +61,7 @@ async function deactivate() {
 <template>
 	<div class="space-y-5">
 		<UButton to="/webhooks" color="neutral" variant="ghost" icon="i-lucide-arrow-left" size="sm">
-			Webhooks
+			{{ $t('nav.webhooks') }}
 		</UButton>
 
 		<UAlert
@@ -66,7 +69,7 @@ async function deactivate() {
 			color="error"
 			variant="subtle"
 			role="alert"
-			:description="error.statusCode === 404 ? 'Este webhook no existe.' : 'No se pudo cargar el webhook. Intenta de nuevo.'"
+			:description="$t(error.statusCode === 404 ? 'webhooks.notFound' : 'webhooks.webhookFailed')"
 		/>
 		<USkeleton v-else-if="!webhook" class="h-48 rounded-2xl" />
 
@@ -86,10 +89,10 @@ async function deactivate() {
 					</div>
 					<div class="flex flex-wrap gap-2">
 						<UButton v-if="canTest" color="neutral" variant="soft" icon="i-lucide-send" :loading="testing" @click="sendTest">
-							Enviar prueba
+							{{ $t('webhooks.test') }}
 						</UButton>
 						<UButton v-if="canDeactivate" color="error" variant="soft" icon="i-lucide-power-off" @click="confirming = true">
-							Desactivar
+							{{ $t('webhooks.deactivate') }}
 						</UButton>
 					</div>
 				</div>
@@ -99,31 +102,31 @@ async function deactivate() {
 					:color="testResult.success ? 'success' : 'error'"
 					variant="subtle"
 					role="status"
-					:title="testResult.success ? 'El receptor aceptó la prueba' : 'El receptor no aceptó la prueba'"
+					:title="$t(testResult.success ? 'webhooks.testAccepted' : 'webhooks.testRejected')"
 					:description="testMessage"
 				/>
 				<dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Eventos
+							{{ $t('webhooks.events') }}
 						</dt>
-						<dd>{{ webhook.events.map(eventLabel).join(', ') || 'Todos' }}</dd>
+						<dd>{{ webhook.events.map(eventLabel).join(', ') || $t('common.all') }}</dd>
 					</div>
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Proveedores
+							{{ $t('webhooks.providers') }}
 						</dt>
-						<dd>{{ webhook.providers.join(', ') || 'Todos' }}</dd>
+						<dd>{{ webhook.providers.join(', ') || $t('common.all') }}</dd>
 					</div>
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Monedas
+							{{ $t('webhooks.currencies') }}
 						</dt>
-						<dd>{{ webhook.currencies.join(', ') || 'Todas' }}</dd>
+						<dd>{{ webhook.currencies.join(', ') || $t('webhooks.allCurrencies') }}</dd>
 					</div>
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Creado
+							{{ $t('webhooks.created') }}
 						</dt>
 						<dd>{{ formatDateTime(webhook.created_at) }}</dd>
 					</div>
@@ -134,18 +137,18 @@ async function deactivate() {
 				<div class="flex flex-wrap items-center justify-between gap-4 border-b border-default px-6 py-4">
 					<div>
 						<h2 class="font-bold text-highlighted">
-							Entregas
+							{{ $t('deliveries.title') }}
 						</h2>
 						<p class="text-xs text-muted">
-							Últimas 100. Las pruebas no aparecen aquí.
+							{{ $t('deliveries.description') }}
 						</p>
 					</div>
 					<UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" :loading="status === 'pending'" @click="refresh()">
-						Actualizar
+						{{ $t('common.refresh') }}
 					</UButton>
 				</div>
 				<p v-if="!data?.deliveries.length" class="px-6 py-12 text-center text-sm text-muted">
-					Todavía no hay entregas.
+					{{ $t('deliveries.empty') }}
 				</p>
 				<div v-else>
 					<!-- Small screens: one card per delivery instead of a wide table. -->
@@ -156,11 +159,11 @@ async function deactivate() {
 									{{ eventLabel(delivery.event_type) }}
 								</p>
 								<UBadge :color="DELIVERY_RESULT[delivery.result].color" variant="subtle" size="sm">
-									{{ DELIVERY_RESULT[delivery.result].label }}
+									{{ $t(DELIVERY_RESULT[delivery.result].label) }}
 								</UBadge>
 							</div>
 							<p class="text-xs text-muted">
-								{{ formatDateTime(delivery.delivered_at ?? delivery.created_at) }} · Intentos: {{ delivery.attempts }}<template v-if="delivery.last_response_code">
+								{{ $t('deliveries.summary', { date: formatDateTime(delivery.delivered_at ?? delivery.created_at), attempts: delivery.attempts }) }}<template v-if="delivery.last_response_code">
 									· HTTP {{ delivery.last_response_code }}
 								</template>
 							</p>
@@ -168,7 +171,7 @@ async function deactivate() {
 								{{ delivery.last_error }}
 							</p>
 							<p v-if="delivery.result === 'retrying'" class="text-xs text-muted">
-								Próximo: {{ formatDateTime(delivery.next_attempt_at) }}
+								{{ $t('deliveries.next', { date: formatDateTime(delivery.next_attempt_at) }) }}
 							</p>
 						</li>
 					</ul>
@@ -176,19 +179,19 @@ async function deactivate() {
 						<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 							<tr>
 								<th class="px-6 py-3 font-semibold">
-									Evento
+									{{ $t('deliveries.event') }}
 								</th>
 								<th class="px-6 py-3 font-semibold">
-									Resultado
+									{{ $t('deliveries.result') }}
 								</th>
 								<th class="px-6 py-3 font-semibold">
-									Intentos
+									{{ $t('deliveries.attempts') }}
 								</th>
 								<th class="px-6 py-3 font-semibold">
-									Respuesta
+									{{ $t('deliveries.response') }}
 								</th>
 								<th class="px-6 py-3 font-semibold">
-									Fecha
+									{{ $t('deliveries.date') }}
 								</th>
 							</tr>
 						</thead>
@@ -199,10 +202,10 @@ async function deactivate() {
 								</td>
 								<td class="px-6 py-3">
 									<UBadge :color="DELIVERY_RESULT[delivery.result].color" variant="subtle" size="sm">
-										{{ DELIVERY_RESULT[delivery.result].label }}
+										{{ $t(DELIVERY_RESULT[delivery.result].label) }}
 									</UBadge>
 									<p v-if="delivery.result === 'retrying'" class="mt-1 whitespace-nowrap text-xs text-muted">
-										Próximo: {{ formatDateTime(delivery.next_attempt_at) }}
+										{{ $t('deliveries.next', { date: formatDateTime(delivery.next_attempt_at) }) }}
 									</p>
 								</td>
 								<td class="px-6 py-3">
@@ -224,17 +227,17 @@ async function deactivate() {
 			</section>
 		</template>
 
-		<UModal v-model:open="confirming" title="Desactivar webhook" :description="webhook?.name">
+		<UModal v-model:open="confirming" :title="$t('webhooks.deactivateTitle')" :description="webhook?.name">
 			<template #body>
-				Dejará de recibir eventos y no se puede reactivar: tendrías que crear otro, con un secreto nuevo. El historial de entregas se conserva.
+				{{ $t('webhooks.deactivateWarning') }}
 			</template>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
 					<UButton color="neutral" variant="ghost" @click="confirming = false">
-						Cancelar
+						{{ $t('common.cancel') }}
 					</UButton>
 					<UButton color="error" :loading="saving" @click="deactivate">
-						Desactivar
+						{{ $t('webhooks.deactivate') }}
 					</UButton>
 				</div>
 			</template>

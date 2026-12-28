@@ -13,11 +13,13 @@
 | `/webhooks`, `/webhooks/{id}` | Crear, probar, desactivar y ver entregas |
 | `/notification-policy` | Política global de canales y eventos |
 
+**Idioma:** español o inglés, con el selector junto al tema (también en el login). Las direcciones no cambian; empieza en español y la elección se guarda en la cookie `language`. `tests/languages.test.ts` falla si falta un texto en algún idioma.
+
 Sin sesión también responden `/health` y `/version` (o `/version.json`): release y fecha de la imagen en ejecución. Fuera de la imagen, `0.0.1-dev`.
 
 ## Pruebas
 
-`pnpm test` cubre límites, menú, permisos, notificaciones, seguridad y la renovación única de tokens. No hay pruebas de componentes ni de punta a punta.
+`pnpm test` cubre límites, menú, permisos, idiomas, notificaciones, seguridad y la renovación única de tokens. No hay pruebas de componentes ni de punta a punta.
 
 ## Límites conocidos
 

@@ -2,16 +2,18 @@
 import type { StaffRole } from '#shared/types/admin'
 
 definePageMeta({ action: 'roles:read' })
-useHead({ title: 'Roles' })
+const { t } = useI18n()
+useHead({ title: () => t('nav.roles') })
 
+const { roleName, roleDescription } = useApiTexts()
 const api = useApi()
 const { data: roles, error } = useAsyncData('roles', async () => (await api<{ data: StaffRole[] }>('/api/admin/roles')).data)
 </script>
 
 <template>
 	<div class="space-y-5">
-		<PageHeader title="Roles" description="Roles de gestión y sus permisos. Se asignan desde la ficha de cada usuario." />
-		<UAlert v-if="error" color="error" variant="subtle" role="alert" description="No se pudieron cargar los roles. Intenta de nuevo." />
+		<PageHeader :title="$t('nav.roles')" :description="$t('roles.description')" />
+		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('roles.loadFailed')" />
 		<div v-else class="grid gap-4 lg:grid-cols-2">
 			<template v-if="!roles">
 				<USkeleton v-for="card in 4" :key="card" class="h-36 rounded-2xl" />

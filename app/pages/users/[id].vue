@@ -5,6 +5,9 @@ definePageMeta({ action: 'users:read' })
 
 const route = useRoute('users-id')
 const api = useApi()
+const { t } = useI18n()
+const { formatDateTime } = useFormat()
+const { roleName, roleDescription } = useApiTexts()
 const { user: me } = useAuth()
 const { can } = usePermissions()
 
@@ -17,7 +20,7 @@ const { data, error, refresh } = useAsyncData(`user-${route.params.id}`, async (
 	return { account: account.data, roles: roles.data }
 })
 const account = computed(() => data.value?.account)
-useHead({ title: () => account.value?.email ?? 'Usuario' })
+useHead({ title: () => account.value?.email ?? t('users.user') })
 
 // The API also rejects changes to one's own status and roles.
 const isSelf = computed(() => account.value?.id === me.value?.id)
@@ -40,10 +43,11 @@ async function save(path: string, body: Record<string, unknown>, success: string
 	return saved
 }
 
+// `label` and `warning` are message keys.
 const STATUS_ACTIONS: { status: UserStatus, label: string, icon: string, color: 'success' | 'warning' | 'error', warning?: string }[] = [
-	{ status: 'active', label: 'Reactivar', icon: 'i-lucide-circle-check', color: 'success' },
-	{ status: 'suspended', label: 'Suspender', icon: 'i-lucide-circle-pause', color: 'warning', warning: 'Se cerrarán sus sesiones y sus API keys dejarán de funcionar hasta que reactives la cuenta.' },
-	{ status: 'banned', label: 'Bloquear', icon: 'i-lucide-ban', color: 'error', warning: 'Se cerrarán sus sesiones y sus API keys dejarán de funcionar. Úsalo en casos de abuso.' },
+	{ status: 'active', label: 'users.reactivate', icon: 'i-lucide-circle-check', color: 'success' },
+	{ status: 'suspended', label: 'users.suspend', icon: 'i-lucide-circle-pause', color: 'warning', warning: 'users.suspendWarning' },
+	{ status: 'banned', label: 'users.ban', icon: 'i-lucide-ban', color: 'error', warning: 'users.banWarning' },
 ]
 const statusActions = computed(() => STATUS_ACTIONS.filter(action =>
 	action.status !== account.value?.status
@@ -51,7 +55,7 @@ const statusActions = computed(() => STATUS_ACTIONS.filter(action =>
 
 const pendingAction = ref<typeof STATUS_ACTIONS[number] | null>(null)
 async function changeStatus(action: typeof STATUS_ACTIONS[number]) {
-	if (await save('status', { status: action.status }, 'Estado actualizado')) {
+	if (await save('status', { status: action.status }, t('users.statusSaved'))) {
 		pendingAction.value = null
 	}
 }
@@ -64,7 +68,7 @@ function toggleRole(code: string, checked: boolean) {
 <template>
 	<div class="space-y-5">
 		<UButton to="/users" color="neutral" variant="ghost" icon="i-lucide-arrow-left" size="sm">
-			Usuarios
+			{{ $t('nav.users') }}
 		</UButton>
 
 		<UAlert
@@ -72,7 +76,7 @@ function toggleRole(code: string, checked: boolean) {
 			color="error"
 			variant="subtle"
 			role="alert"
-			:description="error.statusCode === 404 ? 'Este usuario no existe.' : 'No se pudo cargar el usuario. Intenta de nuevo.'"
+			:description="$t(error.statusCode === 404 ? 'users.notFound' : 'users.userFailed')"
 		/>
 		<USkeleton v-else-if="!account" class="h-48 rounded-2xl" />
 
@@ -85,7 +89,7 @@ function toggleRole(code: string, checked: boolean) {
 						</h1>
 						<UserStatusBadge :status="account.status" />
 						<UBadge v-if="isSelf" color="neutral" variant="outline" size="sm">
-							Tu cuenta
+							{{ $t('users.self') }}
 						</UBadge>
 					</div>
 					<div v-if="canChangeStatus" class="flex flex-wrap gap-2">
@@ -98,32 +102,32 @@ function toggleRole(code: string, checked: boolean) {
 							:disabled="saving"
 							@click="action.warning ? pendingAction = action : changeStatus(action)"
 						>
-							{{ action.label }}
+							{{ $t(action.label) }}
 						</UButton>
 					</div>
 				</div>
 				<dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Registro
+							{{ $t('users.created') }}
 						</dt>
 						<dd>{{ formatDateTime(account.created_at) }}</dd>
 					</div>
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Último acceso
+							{{ $t('users.lastLogin') }}
 						</dt>
 						<dd>{{ formatDateTime(account.last_login_at) }}</dd>
 					</div>
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							Correo verificado
+							{{ $t('users.emailVerified') }}
 						</dt>
 						<dd>{{ formatDateTime(account.email_verified_at) }}</dd>
 					</div>
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
-							API keys
+							{{ $t('users.apiKeys') }}
 						</dt>
 						<dd>{{ account.api_keys.length }}</dd>
 					</div>
@@ -136,10 +140,10 @@ function toggleRole(code: string, checked: boolean) {
 				<div class="flex flex-wrap items-center justify-between gap-4 border-b border-default px-6 py-4">
 					<div>
 						<h2 class="font-bold text-highlighted">
-							Roles de gestión
+							{{ $t('users.staffRoles') }}
 						</h2>
 						<p class="text-xs text-muted">
-							{{ isSelf ? 'No puedes cambiar tus propios roles.' : 'Definen qué puede ver y cambiar en este panel.' }}
+							{{ $t(isSelf ? 'users.ownRoles' : 'users.rolesHelp') }}
 						</p>
 					</div>
 					<UButton
@@ -147,9 +151,9 @@ function toggleRole(code: string, checked: boolean) {
 						icon="i-lucide-save"
 						:disabled="!rolesChanged"
 						:loading="saving"
-						@click="save('staff-roles', { roles: selectedRoles }, 'Roles actualizados')"
+						@click="save('staff-roles', { roles: selectedRoles }, $t('users.rolesSaved'))"
 					>
-						Guardar roles
+						{{ $t('users.saveRoles') }}
 					</UButton>
 				</div>
 				<ul class="divide-y divide-default">
@@ -168,20 +172,20 @@ function toggleRole(code: string, checked: boolean) {
 
 		<UModal
 			:open="pendingAction !== null"
-			:title="`${pendingAction?.label} cuenta`"
+			:title="pendingAction ? $t('users.confirm', { action: $t(pendingAction.label) }) : undefined"
 			:description="account?.email"
 			@update:open="open => { if (!open) pendingAction = null }"
 		>
 			<template #body>
-				{{ pendingAction?.warning }}
+				{{ pendingAction?.warning && $t(pendingAction.warning) }}
 			</template>
 			<template #footer>
 				<div class="flex w-full justify-end gap-2">
 					<UButton color="neutral" variant="ghost" @click="pendingAction = null">
-						Cancelar
+						{{ $t('common.cancel') }}
 					</UButton>
 					<UButton v-if="pendingAction" :color="pendingAction.color" :loading="saving" @click="changeStatus(pendingAction)">
-						{{ pendingAction.label }}
+						{{ $t(pendingAction.label) }}
 					</UButton>
 				</div>
 			</template>

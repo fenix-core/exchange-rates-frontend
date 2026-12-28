@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isActivePath, isNavGroup, NAV, searchNav, visibleNav } from '../app/utils/nav'
+import en from '../i18n/locales/en.json'
+import es from '../i18n/locales/es.json'
 import { adminApiPath } from '../server/utils/admin-path'
 
 describe('visibleNav', () => {
@@ -19,9 +21,16 @@ describe('isActivePath', () => {
 })
 
 describe('searchNav', () => {
+	const translator = (messages: { nav: Record<string, string> }) => (key: string) => messages.nav[key.replace('nav.', '')]!
+
 	it('ignores case and accents', () => {
-		expect(searchNav(NAV, 'USUÁR').map(view => view.to)).toEqual(['/users'])
-		expect(searchNav(NAV, '  ')).toEqual([])
+		expect(searchNav(NAV, 'USUÁR', translator(es)).map(view => view.to)).toEqual(['/users'])
+		expect(searchNav(NAV, '  ', translator(es))).toEqual([])
+	})
+
+	it('searches the texts of the current language', () => {
+		expect(searchNav(NAV, 'users', translator(en)).map(view => view.to)).toEqual(['/users'])
+		expect(searchNav(NAV, 'usuarios', translator(en))).toEqual([])
 	})
 })
 

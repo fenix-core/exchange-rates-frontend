@@ -2,22 +2,25 @@
 import type { AdminUser, Page, UserStatus } from '#shared/types/admin'
 
 definePageMeta({ action: 'users:read' })
-useHead({ title: 'Usuarios' })
+const { t } = useI18n()
+useHead({ title: () => t('nav.users') })
 
 const PAGE_SIZE = 25
 const SEARCH_DELAY_MS = 300
 const ALL = 'all'
 
+const { formatDateTime } = useFormat()
+const { roleName } = useApiTexts()
 const api = useApi()
 const search = ref('')
 const status = ref<UserStatus | typeof ALL>(ALL)
 const page = ref(1)
 const email = ref('')
 
-const statusItems = [
-	{ label: 'Todos los estados', value: ALL },
-	...Object.entries(USER_STATUS).map(([value, { label }]) => ({ label, value: value as UserStatus })),
-]
+const statusItems = computed(() => [
+	{ label: t('users.allStatuses'), value: ALL as typeof ALL },
+	...Object.entries(USER_STATUS).map(([value, { label }]) => ({ label: t(label), value: value as UserStatus })),
+])
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 watch(search, (value) => {
@@ -47,18 +50,18 @@ const total = computed(() => users.value?.meta.total ?? 0)
 
 <template>
 	<div class="space-y-5">
-		<PageHeader title="Usuarios" description="Cuentas registradas, su estado y sus roles de gestión.">
+		<PageHeader :title="$t('nav.users')" :description="$t('users.description')">
 			<UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" :loading="loading" @click="refresh()">
-				Actualizar
+				{{ $t('common.refresh') }}
 			</UButton>
 		</PageHeader>
 
 		<div class="flex flex-wrap gap-3 rounded-2xl border border-default bg-default p-4">
-			<UInput v-model="search" icon="i-lucide-search" placeholder="Buscar por correo…" aria-label="Buscar por correo" class="w-full sm:max-w-md" />
-			<USelect v-model="status" :items="statusItems" aria-label="Estado" class="w-full sm:w-52" />
+			<UInput v-model="search" icon="i-lucide-search" :placeholder="$t('users.searchPlaceholder')" :aria-label="$t('users.search')" class="w-full sm:max-w-md" />
+			<USelect v-model="status" :items="statusItems" :aria-label="$t('common.status')" class="w-full sm:w-52" />
 		</div>
 
-		<UAlert v-if="error" color="error" variant="subtle" role="alert" description="No se pudieron cargar los usuarios. Intenta actualizar." />
+		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('users.loadFailed')" />
 
 		<div v-else class="overflow-hidden rounded-2xl border border-default bg-default">
 			<!-- Small screens: one tappable card per user instead of a wide table. -->
@@ -70,7 +73,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 				</template>
 				<li v-else-if="!users.data.length" class="px-5 py-12 text-center text-muted">
 					<UIcon name="i-lucide-users" class="mx-auto mb-2 block size-8 text-dimmed" />
-					No hay usuarios con esos filtros.
+					{{ $t('users.empty') }}
 				</li>
 				<li v-for="account in users?.data" v-else :key="account.id" :class="{ 'opacity-60': loading }">
 					<NuxtLink :to="`/users/${account.id}`" class="flex items-center gap-3 px-5 py-4 hover:bg-elevated/50">
@@ -85,7 +88,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 								</UBadge>
 							</div>
 							<p class="text-xs text-muted">
-								Plan: {{ account.plan ?? '—' }} · Último acceso: {{ formatDateTime(account.last_login_at) }}
+								{{ $t('users.summary', { plan: account.plan ?? '—', date: formatDateTime(account.last_login_at) }) }}
 							</p>
 						</div>
 						<UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-dimmed" />
@@ -97,22 +100,22 @@ const total = computed(() => users.value?.meta.total ?? 0)
 					<thead class="border-b border-default text-left text-xs uppercase tracking-wide text-dimmed">
 						<tr>
 							<th class="px-5 py-3 font-semibold">
-								Usuario
+								{{ $t('users.user') }}
 							</th>
 							<th class="px-5 py-3 font-semibold">
-								Plan
+								{{ $t('limits.plan') }}
 							</th>
 							<th class="px-5 py-3 font-semibold">
-								Roles de gestión
+								{{ $t('users.staffRoles') }}
 							</th>
 							<th class="px-5 py-3 font-semibold">
-								Estado
+								{{ $t('common.status') }}
 							</th>
 							<th class="px-5 py-3 font-semibold">
-								Último acceso
+								{{ $t('users.lastLogin') }}
 							</th>
 							<th class="px-5 py-3 text-right font-semibold">
-								Acciones
+								{{ $t('common.actions') }}
 							</th>
 						</tr>
 					</thead>
@@ -127,7 +130,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 						<tr v-else-if="!users.data.length">
 							<td colspan="6" class="px-5 py-12 text-center text-muted">
 								<UIcon name="i-lucide-users" class="mx-auto mb-2 block size-8 text-dimmed" />
-								No hay usuarios con esos filtros.
+								{{ $t('users.empty') }}
 							</td>
 						</tr>
 						<tr v-for="account in users?.data" v-else :key="account.id" class="hover:bg-elevated/50" :class="{ 'opacity-60': loading }">
@@ -152,7 +155,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 								{{ formatDateTime(account.last_login_at) }}
 							</td>
 							<td class="px-5 py-3 text-right">
-								<UButton :to="`/users/${account.id}`" color="neutral" variant="ghost" icon="i-lucide-eye" size="sm" :aria-label="`Ver ${account.email}`" />
+								<UButton :to="`/users/${account.id}`" color="neutral" variant="ghost" icon="i-lucide-eye" size="sm" :aria-label="$t('common.view', { name: account.email })" />
 							</td>
 						</tr>
 					</tbody>
@@ -160,7 +163,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 			</div>
 			<div class="flex flex-wrap items-center justify-between gap-3 border-t border-default px-5 py-3">
 				<p class="text-xs text-muted">
-					{{ users?.data.length ?? 0 }} de {{ total }} usuarios
+					{{ $t('users.shown', { shown: users?.data.length ?? 0, total }) }}
 				</p>
 				<UPagination v-if="total > PAGE_SIZE" v-model:page="page" :total="total" :items-per-page="PAGE_SIZE" />
 			</div>
