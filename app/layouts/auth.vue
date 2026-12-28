@@ -16,7 +16,8 @@
 				<span class="text-xs opacity-70">© {{ new Date().getFullYear() }} Fenix Core</span>
 			</div>
 		</aside>
-		<main class="flex items-center justify-center p-6 lg:p-12">
+		<main class="relative flex items-center justify-center p-6 lg:p-12">
+			<ThemeSwitch class="absolute right-4 top-4" />
 			<div class="w-full max-w-md">
 				<BrandLogo class="mb-8 lg:hidden" />
 				<slot />
