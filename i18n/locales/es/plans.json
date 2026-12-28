@@ -1,0 +1,13 @@
+{
+	"plans": {
+		"description": "Límites de peticiones y días de prueba de cada plan.",
+		"loadFailed": "No se pudieron cargar los planes. Intenta de nuevo.",
+		"default": "Predeterminado",
+		"trialDays": "Días de prueba",
+		"price": "Precio",
+		"edit": "Editar plan {name}",
+		"editDescription": "Afecta a todos los usuarios del plan sin límites propios, en un minuto como máximo.",
+		"trialHelp": "Solo para cuentas nuevas. Durante la prueba no se aplican los límites.",
+		"saved": "Plan actualizado"
+	}
+}

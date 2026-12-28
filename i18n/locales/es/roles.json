@@ -1,0 +1,16 @@
+{
+	"roles": {
+		"description": "Roles de gestión y sus permisos. Se asignan desde la ficha de cada usuario.",
+		"loadFailed": "No se pudieron cargar los roles. Intenta de nuevo.",
+		"superAdmin": "Superadministrador",
+		"superAdminText": "Todos los permisos.",
+		"providerManager": "Gestor de proveedores",
+		"providerManagerText": "Catálogo, importaciones, notificaciones y tareas programadas.",
+		"userManager": "Gestor de usuarios",
+		"userManagerText": "Cuentas y sus límites.",
+		"billingManager": "Gestor de facturación",
+		"billingManagerText": "Planes y cuotas.",
+		"auditor": "Auditor",
+		"auditorText": "Consulta todo, sin cambiar nada."
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"roles": {
+		"description": "Staff roles and their permissions. Assign them from each user's page.",
+		"loadFailed": "The roles could not be loaded. Try again.",
+		"superAdmin": "Super administrator",
+		"superAdminText": "Every permission.",
+		"providerManager": "Provider manager",
+		"providerManagerText": "Catalog, imports, notifications and scheduled jobs.",
+		"userManager": "User manager",
+		"userManagerText": "Accounts and their limits.",
+		"billingManager": "Billing manager",
+		"billingManagerText": "Plans and quotas.",
+		"auditor": "Auditor",
+		"auditorText": "Can view everything and change nothing."
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"limits": {
+		"title": "Plan and limits",
+		"description": "API requests allowed per period.",
+		"edit": "Edit limits",
+		"planFailed": "The plan could not be loaded; limits cannot be edited right now.",
+		"plan": "Plan",
+		"daily": "Daily limit",
+		"monthly": "Monthly limit",
+		"unlimited": "Unlimited",
+		"fromPlan": "From the plan",
+		"own": "Own limit",
+		"trialEnd": "Trial end",
+		"inTrial": "On trial: no limits until that date",
+		"editDescription": "They apply immediately to all of the user's API keys.",
+		"usePlan": "Use the plan's ({quota})",
+		"trialHelp": "Limits do not apply until the end of that day (Venezuela time). Empty = no trial.",
+		"zero": "With 0, every request is rejected.",
+		"saved": "Limits updated"
+	}
+}
