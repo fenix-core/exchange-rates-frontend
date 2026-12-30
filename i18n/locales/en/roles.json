@@ -73,7 +73,7 @@
 		"usersLimits": "Change the quotas and trial of an account.",
 		"usersKeyLimits": "Change the quotas of an API key. No screen yet: only through the API.",
 		"rolesRead": "Roles and the permissions they grant.",
-		"rolesAssign": "Assign and remove user roles, including super administrator.",
+		"rolesAssign": "Assign and remove user roles. Super administrator, only by someone acting with it.",
 		"rolesPermissions": "Change what each role grants. Gives access to any other permission."
 	}
 }

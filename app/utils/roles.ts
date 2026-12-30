@@ -65,14 +65,18 @@ export function canEditRole(role: string, activeRole: string | null | undefined)
 	return role !== SUPER_ADMIN || activeRole === SUPER_ADMIN
 }
 
-// Same rule as the API: one's own roles are changed only while acting with this
-// role, which cannot be taken away from oneself.
+// Same rules as the API: one's own roles are changed only while acting with this
+// role, and only then can it be given or taken away, never from oneself.
 export function canAssignOwnRoles(activeRole: string | null | undefined): boolean {
 	return activeRole === SUPER_ADMIN
 }
 
-export function canRemoveRole(role: string, isSelf: boolean): boolean {
-	return !isSelf || role !== SUPER_ADMIN
+export function canGiveRole(role: string, activeRole: string | null | undefined): boolean {
+	return role !== SUPER_ADMIN || activeRole === SUPER_ADMIN
+}
+
+export function canRemoveRole(role: string, isSelf: boolean, activeRole: string | null | undefined): boolean {
+	return canGiveRole(role, activeRole) && !(isSelf && role === SUPER_ADMIN)
 }
 
 export function requiredPermissions(role: string): string[] {
