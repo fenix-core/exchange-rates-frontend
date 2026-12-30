@@ -44,6 +44,20 @@
 		"removeNamedRole": "Remove the {role} role",
 		"removeWarning": "They will immediately lose the permissions of the {role} role.",
 		"roleRemoved": "Role removed",
-		"noRoles": "No roles assigned."
+		"noRoles": "No roles assigned.",
+		"ownRolesAdmin": "You can add and remove your own roles, except super administrator. The star marks the one you sign in with."
+	},
+	"userForm": {
+		"title": "Create user",
+		"intro": "The account starts active and without roles. You can assign them next.",
+		"password": "Initial password",
+		"passwordHelp": "At least {min} characters. Share it over a secure channel: it cannot be changed yet.",
+		"submit": "Create",
+		"created": "User created. You can now assign roles.",
+		"taken": "An account with that email already exists.",
+		"emailInvalid": "The email is not valid.",
+		"passwordInvalid": "The password must be between {min} and {max} characters.",
+		"forbidden": "Your current role cannot create users.",
+		"failed": "The user could not be created. Try again."
 	}
 }

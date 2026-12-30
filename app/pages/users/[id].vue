@@ -14,14 +14,14 @@ const url = `/api/admin/users/${route.params.id}`
 const { data, error, refresh } = useAsyncData(`user-${route.params.id}`, async () => {
 	const [account, roles] = await Promise.all([
 		api<{ data: AdminUserDetail }>(url),
-		api<{ data: StaffRole[] }>('/api/admin/roles'),
+		can('roles:read') ? api<{ data: StaffRole[] }>('/api/admin/roles') : null,
 	])
-	return { account: account.data, roles: roles.data }
+	return { account: account.data, roles: roles?.data ?? [] }
 })
 const account = computed(() => data.value?.account)
 useHead({ title: () => account.value?.email ?? t('users.user') })
 
-// The API also rejects changes to one's own status and roles.
+// The API also rejects changes to one's own status.
 const isSelf = computed(() => account.value?.id === me.value?.id)
 const canChangeStatus = computed(() => can('users:status') && !isSelf.value)
 

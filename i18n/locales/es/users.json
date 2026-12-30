@@ -44,6 +44,20 @@
 		"removeNamedRole": "Quitar el rol {role}",
 		"removeWarning": "Perderá de inmediato los permisos del rol {role}.",
 		"roleRemoved": "Rol quitado",
-		"noRoles": "Sin roles asignados."
+		"noRoles": "Sin roles asignados.",
+		"ownRolesAdmin": "Puedes añadirte y quitarte roles, salvo el de superadministrador. La estrella marca con cuál inicias sesión."
+	},
+	"userForm": {
+		"title": "Crear usuario",
+		"intro": "Se crea activo y sin roles. A continuación podrás asignárselos.",
+		"password": "Contraseña inicial",
+		"passwordHelp": "Mínimo {min} caracteres. Compártela por un canal seguro: por ahora no se puede cambiar.",
+		"submit": "Crear",
+		"created": "Usuario creado. Ahora puedes asignarle roles.",
+		"taken": "Ya existe una cuenta con ese correo.",
+		"emailInvalid": "El correo no es válido.",
+		"passwordInvalid": "La contraseña debe tener entre {min} y {max} caracteres.",
+		"forbidden": "Tu rol actual no permite crear usuarios.",
+		"failed": "No se pudo crear el usuario. Intenta de nuevo."
 	}
 }

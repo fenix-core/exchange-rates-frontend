@@ -4,37 +4,53 @@ import type { AdminUserDetail, StaffRole } from '#shared/types/admin'
 const props = defineProps<{ account: AdminUserDetail, roles: StaffRole[] }>()
 const emit = defineEmits<{ saved: [] }>()
 
-const { user: me } = useAuth()
+const { user: me, restore } = useAuth()
 const { can } = usePermissions()
 const { roleName, roleDescription } = useApiTexts()
 const { saving, save } = useSave()
 const { t } = useI18n()
 
-// The API rejects changes to one's own roles, except which one to start with.
 const isSelf = computed(() => props.account.id === me.value?.id)
-const canAssign = computed(() => can('users:roles') && !isSelf.value)
+const canAssign = computed(() => can('users:roles') && (!isSelf.value || canAssignOwnRoles(me.value?.activeRole)))
 const canSetDefault = computed(() => canAssign.value || isSelf.value)
 
-const assigned = computed(() => props.roles.filter(({ code }) => props.account.staff_roles.includes(code)))
+// Without `roles:read` there is no catalog: only the codes are known.
+const assigned = computed(() => props.account.staff_roles.map(code =>
+	props.roles.find(role => role.code === code) ?? { code, name: code, description: null, permissions: [] }))
 const available = computed(() => props.roles
 	.filter(({ code }) => !props.account.staff_roles.includes(code))
 	.map(({ code, name }) => ({ label: roleName(code, name), value: code })))
 
 const url = computed(() => `/api/admin/users/${props.account.id}/staff-roles`)
+const help = computed(() => {
+	if (!isSelf.value) {
+		return 'users.rolesHelp'
+	}
+	return canAssign.value ? 'users.ownRolesAdmin' : 'users.ownRoles'
+})
+
+// One's own roles are also in the session: refresh the role switcher.
+async function changed() {
+	emit('saved')
+	if (isSelf.value) {
+		await restore().catch(() => {})
+	}
+}
+
 const roleToAdd = ref<string>()
 const roleToRemove = ref<StaffRole | null>(null)
 
 async function add() {
 	if (roleToAdd.value && await save(url.value, { roles: [...props.account.staff_roles, roleToAdd.value] }, t('users.roleAdded'))) {
 		roleToAdd.value = undefined
-		emit('saved')
+		await changed()
 	}
 }
 
 async function remove(role: StaffRole) {
 	if (await save(url.value, { roles: props.account.staff_roles.filter(code => code !== role.code) }, t('users.roleRemoved'))) {
 		roleToRemove.value = null
-		emit('saved')
+		await changed()
 	}
 }
 
@@ -59,7 +75,7 @@ async function makeDefault({ code }: StaffRole) {
 					{{ $t('users.staffRoles') }}
 				</h2>
 				<p class="text-xs text-muted">
-					{{ $t(isSelf ? 'users.ownRoles' : 'users.rolesHelp') }}
+					{{ $t(help) }}
 				</p>
 			</div>
 			<div v-if="canAssign && available.length" class="flex items-center gap-2">
@@ -93,9 +109,10 @@ async function makeDefault({ code }: StaffRole) {
 					</tr>
 					<tr v-for="role in assigned" :key="role.code" class="hover:bg-elevated/50">
 						<td class="px-4 py-3 sm:px-6">
-							<NuxtLink :to="`/roles/${role.code}`" class="font-semibold text-primary hover:underline">
+							<NuxtLink v-if="can('roles:read')" :to="`/roles/${role.code}`" class="font-semibold text-primary hover:underline">
 								{{ roleName(role.code, role.name) }}
 							</NuxtLink>
+							<span v-else class="font-semibold text-highlighted">{{ roleName(role.code, role.name) }}</span>
 						</td>
 						<td class="hidden px-4 py-3 sm:px-6 text-muted sm:table-cell">
 							{{ roleDescription(role.code, role.description) ?? '—' }}
@@ -116,7 +133,7 @@ async function makeDefault({ code }: StaffRole) {
 										@click="makeDefault(role)"
 									/>
 								</UTooltip>
-								<UTooltip v-if="canAssign" :text="$t('users.removeRole')">
+								<UTooltip v-if="canAssign && canRemoveRole(role.code, isSelf)" :text="$t('users.removeRole')">
 									<UButton
 										color="error"
 										variant="ghost"
