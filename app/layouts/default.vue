@@ -18,6 +18,8 @@ watch(() => route.path, (path) => {
 const isSidebarOpen = ref(false)
 const isSidebarCollapsed = useCookie<boolean>('sidebar-collapsed', { default: () => false, sameSite: 'strict', maxAge: 31_536_000 })
 
+const changingPassword = ref(false)
+
 async function signOut() {
 	try {
 		await logout()
@@ -63,11 +65,18 @@ async function signOut() {
 						<RoleSwitch />
 					</div>
 				</div>
-				<UButton block color="neutral" variant="soft" icon="i-lucide-log-out" size="sm" @click="signOut">
-					{{ $t('nav.signOut') }}
-				</UButton>
+				<div class="space-y-2">
+					<UButton block color="neutral" variant="ghost" icon="i-lucide-lock" size="sm" @click="changingPassword = true">
+						{{ $t('passwordForm.title') }}
+					</UButton>
+					<UButton block color="neutral" variant="soft" icon="i-lucide-log-out" size="sm" @click="signOut">
+						{{ $t('nav.signOut') }}
+					</UButton>
+				</div>
 			</div>
 		</aside>
+
+		<PasswordForm v-model:open="changingPassword" />
 
 		<div v-if="isSidebarOpen" class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="isSidebarOpen = false" />
 

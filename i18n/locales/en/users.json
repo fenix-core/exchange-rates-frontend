@@ -51,7 +51,7 @@
 		"title": "Create user",
 		"intro": "The account starts active and without roles. You can assign them next.",
 		"password": "Initial password",
-		"passwordHelp": "At least {min} characters. Share it over a secure channel: it cannot be changed yet.",
+		"passwordHelp": "At least {min} characters. Share it over a secure channel and ask them to change it after signing in.",
 		"submit": "Create",
 		"created": "User created. You can now assign roles.",
 		"taken": "An account with that email already exists.",
