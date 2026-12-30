@@ -16,7 +16,7 @@ const canSetDefault = computed(() => canAssign.value || isSelf.value)
 
 // Without `roles:read` there is no catalog: only the codes are known.
 const assigned = computed(() => props.account.staff_roles.map(code =>
-	props.roles.find(role => role.code === code) ?? { code, name: code, description: null, permissions: [] }))
+	props.roles.find(role => role.code === code) ?? { code, name: code, description: null, is_system: false, permissions: [] }))
 const available = computed(() => props.roles
 	.filter(({ code }) => !props.account.staff_roles.includes(code) && canGiveRole(code, me.value?.activeRole))
 	.map(({ code, name }) => ({ label: roleName(code, name), value: code })))

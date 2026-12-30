@@ -53,6 +53,8 @@ export interface StaffRole {
 	code: string
 	name: string
 	description: string | null
+	// Built in: it cannot be renamed nor deleted.
+	is_system: boolean
 	permissions: string[]
 }
 

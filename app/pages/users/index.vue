@@ -99,7 +99,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 							</p>
 							<div class="flex flex-wrap gap-1">
 								<UserStatusBadge :status="account.status" />
-								<RoleBadges v-if="account.staff_roles.length" :roles="account.staff_roles" :default-role="account.default_role" />
+								<RoleBadges v-if="account.staff_roles.length" :roles="account.staff_roles" :default-role="account.default_role" :catalog="roles" />
 							</div>
 							<p class="text-xs text-muted">
 								{{ $t('users.summary', { plan: account.plan ?? '—', date: formatDateTime(account.last_login_at) }) }}
@@ -155,7 +155,7 @@ const total = computed(() => users.value?.meta.total ?? 0)
 								{{ account.plan ?? '—' }}
 							</td>
 							<td class="px-5 py-3">
-								<RoleBadges :roles="account.staff_roles" :default-role="account.default_role" :linked="can('roles:read')" />
+								<RoleBadges :roles="account.staff_roles" :default-role="account.default_role" :catalog="roles" :linked="can('roles:read')" />
 							</td>
 							<td class="px-5 py-3">
 								<UserStatusBadge :status="account.status" />

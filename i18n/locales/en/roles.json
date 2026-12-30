@@ -75,6 +75,16 @@
 		"rolesRead": "Roles and the permissions they grant.",
 		"rolesAssign": "Assign and remove user roles. Super administrator, only by someone acting with it.",
 		"rolesPermissions": "Change what each role grants. Only permissions one has can be added.",
-		"limitedHelp": "You can only add permissions your current role has. The others are locked."
+		"limitedHelp": "You can only add permissions your current role has. The others are locked.",
+		"create": "Create role",
+		"rename": "Rename",
+		"delete": "Delete role",
+		"deleted": "Role deleted",
+		"deleteWarning": "The role is deleted for good. It can only be deleted if no user has it.",
+		"inUse": "Some users have this role. Remove it from them first, on each user's page.",
+		"actionUpdate": "Rename",
+		"rolesCreate": "Create roles, only with permissions one has.",
+		"rolesUpdate": "Change the name and description of roles created here.",
+		"rolesDelete": "Delete roles created here that no user has."
 	}
 }

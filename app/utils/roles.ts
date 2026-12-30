@@ -23,6 +23,7 @@ export const PERMISSION_ACTIONS: Record<string, string> = {
 	write: 'roles.actionWrite',
 	create: 'roles.actionCreate',
 	test: 'roles.actionTest',
+	update: 'roles.actionUpdate',
 	delete: 'roles.actionDelete',
 	status: 'roles.actionStatus',
 	role: 'roles.actionRole',
@@ -53,6 +54,9 @@ export const PERMISSION_DESCRIPTIONS: Record<string, string> = {
 	'roles:read': 'roles.rolesRead',
 	'roles:assign': 'roles.rolesAssign',
 	'roles:permissions': 'roles.rolesPermissions',
+	'roles:create': 'roles.rolesCreate',
+	'roles:update': 'roles.rolesUpdate',
+	'roles:delete': 'roles.rolesDelete',
 	'billing:read': 'roles.billingRead',
 	'billing:write': 'roles.billingWrite',
 }
@@ -82,6 +86,16 @@ export function canChangeStatusOf(staffRoles: string[], activeRole: string | nul
 
 export function canRemoveRole(role: string, isSelf: boolean, activeRole: string | null | undefined): boolean {
 	return canGiveRole(role, activeRole) && !(isSelf && role === SUPER_ADMIN)
+}
+
+// Same limits as the API.
+export const MAX_ROLE_NAME = 60
+export const MAX_ROLE_DESCRIPTION = 200
+
+// Whether one of the names shown reads the same, whatever the case.
+export function isNameTaken(name: string, names: string[]): boolean {
+	const wanted = name.trim().toLowerCase()
+	return names.some(taken => taken.toLowerCase() === wanted)
 }
 
 export function requiredPermissions(role: string): string[] {
