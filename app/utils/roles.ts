@@ -75,6 +75,11 @@ export function canGiveRole(role: string, activeRole: string | null | undefined)
 	return role !== SUPER_ADMIN || activeRole === SUPER_ADMIN
 }
 
+// The same goes for suspending or banning an account that holds it.
+export function canChangeStatusOf(staffRoles: string[], activeRole: string | null | undefined): boolean {
+	return staffRoles.every(role => canGiveRole(role, activeRole))
+}
+
 export function canRemoveRole(role: string, isSelf: boolean, activeRole: string | null | undefined): boolean {
 	return canGiveRole(role, activeRole) && !(isSelf && role === SUPER_ADMIN)
 }

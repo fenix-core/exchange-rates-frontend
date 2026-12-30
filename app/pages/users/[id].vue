@@ -21,9 +21,11 @@ const { data, error, refresh } = useAsyncData(`user-${route.params.id}`, async (
 const account = computed(() => data.value?.account)
 useHead({ title: () => account.value?.email ?? t('users.user') })
 
-// The API also rejects changes to one's own status.
+// The API also rejects changes to one's own status, and to a super
+// administrator's by anyone else.
 const isSelf = computed(() => account.value?.id === me.value?.id)
-const canChangeStatus = computed(() => can('users:status') && !isSelf.value)
+const canChangeStatus = computed(() => can('users:status') && !isSelf.value
+	&& canChangeStatusOf(account.value?.staff_roles ?? [], me.value?.activeRole))
 
 const tab = ref('roles')
 const tabs = computed(() => [

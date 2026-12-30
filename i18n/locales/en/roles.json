@@ -67,7 +67,7 @@
 		"webhooksDelete": "Deactivate webhooks.",
 		"importsRead": "Progress and result of imports. No screen yet: only through the API.",
 		"usersCreate": "Create accounts with an initial password.",
-		"usersStatus": "Suspend, ban and reactivate accounts.",
+		"usersStatus": "Suspend, ban and reactivate accounts. Those of super administrators, only by someone acting with that role.",
 		"usersDelete": "Delete accounts. No screen yet: only through the API.",
 		"usersRole": "Change the business role. No screen yet: only through the API.",
 		"usersLimits": "Change the quotas and trial of an account.",
