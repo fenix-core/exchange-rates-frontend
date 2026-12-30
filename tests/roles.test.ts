@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canAssignOwnRoles, canEditRole, canRemoveRole, groupPermissions, requiredPermissions, selectionState, togglePermissions } from '../app/utils/roles'
+import { canAssignOwnRoles, canEditRole, canGiveRole, canRemoveRole, groupPermissions, requiredPermissions, selectionState, togglePermissions } from '../app/utils/roles'
 
 describe('role permissions', () => {
 	it('are grouped by module, in the order of the API, viewing first', () => {
@@ -29,9 +29,17 @@ describe('role permissions', () => {
 		expect(canAssignOwnRoles('super_admin')).toBe(true)
 		expect(canAssignOwnRoles('user_manager')).toBe(false)
 		expect(canAssignOwnRoles(null)).toBe(false)
-		expect(canRemoveRole('super_admin', true)).toBe(false)
-		expect(canRemoveRole('super_admin', false)).toBe(true)
-		expect(canRemoveRole('user_manager', true)).toBe(true)
+		expect(canRemoveRole('super_admin', true, 'super_admin')).toBe(false)
+		expect(canRemoveRole('user_manager', true, 'super_admin')).toBe(true)
+	})
+
+	it('only a super administrator gives or takes away that role', () => {
+		expect(canGiveRole('super_admin', 'super_admin')).toBe(true)
+		expect(canGiveRole('super_admin', 'user_manager')).toBe(false)
+		expect(canGiveRole('billing_manager', 'user_manager')).toBe(true)
+		expect(canRemoveRole('super_admin', false, 'super_admin')).toBe(true)
+		expect(canRemoveRole('super_admin', false, 'user_manager')).toBe(false)
+		expect(canRemoveRole('billing_manager', false, 'user_manager')).toBe(true)
 	})
 
 	it('toggling a group leaves the rest alone and repeats nothing', () => {

@@ -7,7 +7,7 @@
 | Ruta | Qué permite |
 |---|---|
 | `/login` | Entrar con una cuenta personal. Es la única pública |
-| `/users`, `/users/{id}` | Crear, buscar, suspender, banear, reactivar, filtrar por rol, añadir o quitar roles, elegir el de inicio y fijar límites |
+| `/users`, `/users/{id}` | Crear, buscar, suspender, banear, reactivar, filtrar por rol, añadir o quitar roles (`super_admin`, solo actuando con ese rol), elegir el de inicio y fijar límites |
 | `/roles`, `/roles/{code}` | Ver roles y sus usuarios, y editar los permisos que otorga cada uno (`super_admin`, solo actuando con ese rol) |
 | `/plans` | Editar cuotas y días de prueba |
 | `/webhooks`, `/webhooks/{id}` | Crear, probar, desactivar y ver entregas |

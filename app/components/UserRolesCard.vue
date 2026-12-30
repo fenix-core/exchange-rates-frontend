@@ -18,7 +18,7 @@ const canSetDefault = computed(() => canAssign.value || isSelf.value)
 const assigned = computed(() => props.account.staff_roles.map(code =>
 	props.roles.find(role => role.code === code) ?? { code, name: code, description: null, permissions: [] }))
 const available = computed(() => props.roles
-	.filter(({ code }) => !props.account.staff_roles.includes(code))
+	.filter(({ code }) => !props.account.staff_roles.includes(code) && canGiveRole(code, me.value?.activeRole))
 	.map(({ code, name }) => ({ label: roleName(code, name), value: code })))
 
 const url = computed(() => `/api/admin/users/${props.account.id}/staff-roles`)
@@ -133,7 +133,7 @@ async function makeDefault({ code }: StaffRole) {
 										@click="makeDefault(role)"
 									/>
 								</UTooltip>
-								<UTooltip v-if="canAssign && canRemoveRole(role.code, isSelf)" :text="$t('users.removeRole')">
+								<UTooltip v-if="canAssign && canRemoveRole(role.code, isSelf, me?.activeRole)" :text="$t('users.removeRole')">
 									<UButton
 										color="error"
 										variant="ghost"
