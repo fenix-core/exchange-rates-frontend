@@ -7,7 +7,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [] }>()
 
 const api = useApi()
-const { restore } = useAuth()
+const { user, restore } = useAuth()
 const { permissionAction, permissionDescription, permissionModule, roleName } = useApiTexts()
 const { saving, save } = useSave()
 const { t } = useI18n()
@@ -20,6 +20,16 @@ const modules = computed(() => groupPermissions(codes.value))
 
 const selected = ref<string[]>([])
 const required = computed(() => requiredPermissions(props.role.code))
+// The super administrator can grant everything, even what it lacks now.
+const allowed = computed(() => user.value?.activeRole === 'super_admin'
+	? codes.value
+	: [...user.value?.permissions ?? [], ...props.role.permissions])
+const limited = computed(() => codes.value.some(code => !canGrant(code, allowed.value)))
+
+function isLocked(permission: string): boolean {
+	return required.value.includes(permission) || (!selected.value.includes(permission) && !canGrant(permission, allowed.value))
+}
+
 watch(open, (isOpen) => {
 	if (isOpen) {
 		// The notice of a previous save would cover the save button.
@@ -37,7 +47,8 @@ const shortcuts = computed(() => [
 ])
 
 function toggle(permissions: string[], checked: boolean | 'indeterminate') {
-	selected.value = togglePermissions(selected.value, permissions, checked === true, required.value)
+	const group = checked === true ? permissions.filter(permission => canGrant(permission, allowed.value)) : permissions
+	selected.value = togglePermissions(selected.value, group, checked === true, required.value)
 }
 
 async function submit() {
@@ -64,6 +75,7 @@ async function submit() {
 			</div>
 			<div v-else class="space-y-4">
 				<UAlert v-if="required.length" color="info" variant="subtle" icon="i-lucide-lock" :description="$t('roles.requiredHelp')" />
+				<UAlert v-if="limited" color="info" variant="subtle" icon="i-lucide-lock" :description="$t('roles.limitedHelp')" />
 				<div class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-default bg-elevated/50 px-4 py-3">
 					<span class="text-xs font-semibold uppercase tracking-wide text-dimmed">
 						{{ $t('roles.bulk') }}
@@ -80,7 +92,7 @@ async function submit() {
 					<div class="flex items-center gap-2 border-b border-default bg-elevated/50 px-4 py-2.5">
 						<UCheckbox
 							:model-value="selectionState(selected, group.permissions)"
-							:disabled="group.permissions.every(permission => required.includes(permission))"
+							:disabled="group.permissions.every(isLocked)"
 							:aria-label="$t('roles.wholeModule', { module: permissionModule(group.module) })"
 							@update:model-value="checked => toggle(group.permissions, checked)"
 						/>
@@ -97,7 +109,7 @@ async function submit() {
 							:label="permissionAction(actionOf(permission))"
 							:description="permissionDescription(permission, catalog.find(({ code }) => code === permission)?.description)"
 							:model-value="selected.includes(permission)"
-							:disabled="required.includes(permission)"
+							:disabled="isLocked(permission)"
 							@update:model-value="checked => toggle([permission], checked)"
 						/>
 					</div>

@@ -121,6 +121,12 @@ function needs(permission: string): string[] {
 	return [...(permission === view ? [] : [view]), ...ALSO_NEEDS[permission] ?? []]
 }
 
+// Same rule as the API: only what the editor has, or the role already had, can
+// be granted (`allowed`), and what the action needs along with it.
+export function canGrant(permission: string, allowed: string[]): boolean {
+	return allowed.includes(permission) && needs(permission).every(needed => canGrant(needed, allowed))
+}
+
 // Checking an action also checks what it needs to be usable; unchecking
 // something also unchecks what depends on it. `fixed` ones never change.
 export function togglePermissions(selected: string[], group: string[], checked: boolean, fixed: string[] = []): string[] {
