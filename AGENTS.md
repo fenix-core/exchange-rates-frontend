@@ -4,7 +4,7 @@ App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y admini
 
 ## Reglas duras
 
-- Las comunes del ecosistema (ADR 0009/0011/0012 del hub): código e identificadores en **inglés**, docs en `.ai/` en **español**.
+- Las comunes del ecosistema (ADR 0009/0011/0012 del hub): código e identificadores en **inglés**, docs en `.ai/` en **español**, README en ambos (`README.md` y `README.es.md`: todo cambio va en los dos).
 - **Nunca commits directos a `main`**: rama tipada (`feature/`, `fix/`, `chore/`…) + PR. Activar el hook: `git config core.hooksPath .githooks`. Sin `Co-Authored-By`.
 - **Solo es público lo listado en `app/utils/navigation.ts`** (hoy, el login).
 - **Nueva pantalla:** página con `definePageMeta({ action })`, entrada en `app/utils/nav.ts` (el menú se filtra por permisos) y datos con `useApi()` contra `/api/admin/**`, que el BFF reenvía a `/admin/**` de la API. La distribución sigue a `optibienestar-360-frontend`: menú lateral por módulos, cabecera fija y tarjetas.

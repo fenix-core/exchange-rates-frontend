@@ -1,3 +1,5 @@
+English | [Español](./README.es.md)
+
 # exchange-rates-frontend
 
 Management app for [exchange-rates-api](https://github.com/fenix-core/exchange-rates-api). Sign-in is its only public page; the public site lives in [exchange-rates-web](https://github.com/fenix-core/exchange-rates-web).
