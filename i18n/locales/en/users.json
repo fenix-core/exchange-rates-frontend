@@ -19,6 +19,7 @@
 		"self": "Your account",
 		"ownRoles": "You cannot add or remove your own roles, but you can choose the one you sign in with.",
 		"rolesHelp": "The user works with one role at a time. The star marks the one used when signing in.",
+		"rolesHelpLimited": "The user works with one role at a time. The star marks the one used when signing in. You can only add roles that grant no more than yours.",
 		"defaultRole": "Sign-in role",
 		"makeDefault": "Use as sign-in role",
 		"makeRoleDefault": "Use {role} as the sign-in role",
