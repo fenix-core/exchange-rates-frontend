@@ -26,7 +26,23 @@ export interface AdminUserDetail {
 	// Role the account starts with after signing in.
 	default_role: string | null
 	limits: UserLimits | null
-	api_keys: unknown[]
+	api_keys: ApiKey[]
+}
+
+export type ApiKeyStatus = 'active' | 'revoked' | 'expired' | 'suspended'
+
+export interface ApiKey {
+	id: string
+	prefix: string
+	name: string
+	status: ApiKeyStatus
+	expires_at: string | null
+	last_used_at: string | null
+	created_at: string
+	// The key's own caps; `null` leaves only the account's limits. APIs that do
+	// not send them cannot have them edited here: saving replaces both.
+	daily_quota?: number | null
+	monthly_quota?: number | null
 }
 
 // Quotas are requests per period; `null` means unlimited.

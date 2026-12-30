@@ -6,7 +6,7 @@ Management app for [exchange-rates-api](https://github.com/fenix-core/exchange-r
 
 Built with Nuxt 4 (client-rendered, plus a Nitro server as BFF) and Nuxt UI. Decision record: [`.ai/decisions/0002-management-app.md`](.ai/decisions/0002-management-app.md).
 
-**Status:** sign-in, users (search, suspend, ban, reactivate, assign staff roles, their default and limits), switching between the account's roles, roles (create, rename, delete, their users and editable permissions), plans (quotas and trial days), webhooks (create, test, deactivate, deliveries) and the global notification policy. Needs API `0.0.020` or later.
+**Status:** sign-in, users (create, search, suspend, ban, delete, reactivate, business role, staff roles and their default, limits per account and API key), switching between the account's roles, roles (create, rename, delete, their users and editable permissions), plans (quotas and trial days), webhooks (create, test, deactivate, deliveries) and the global notification policy. Needs API `0.0.020` or later.
 
 ## Setup
 
