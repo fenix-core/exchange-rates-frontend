@@ -32,7 +32,7 @@ Production needs HTTPS: the session cookie is `Secure`. Run a single replica (se
 
 ## Docker image
 
-Publishing a GitHub **Release** runs CI and pushes `<release tag>-alpine` (plus `alpine` for non-prereleases). Same contract as `exchange-rates-web`:
+Publishing a GitHub **Release** runs CI and pushes `<release tag>-alpine` (plus `alpine` and `latest` for non-prereleases). Same contract as `exchange-rates-web`:
 
 | Name | Kind | Default |
 |---|---|---|

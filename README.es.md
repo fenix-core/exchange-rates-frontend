@@ -32,7 +32,7 @@ Producción necesita HTTPS: la cookie de sesión es `Secure`. Correr una sola r�
 
 ## Imagen Docker
 
-Publicar un **Release** de GitHub corre la CI y sube `<tag del release>-alpine` (más `alpine` si no es un prerelease). Mismo contrato que `exchange-rates-web`:
+Publicar un **Release** de GitHub corre la CI y sube `<tag del release>-alpine` (más `alpine` y `latest` si no es un prerelease). Mismo contrato que `exchange-rates-web`:
 
 | Nombre | Tipo | Default |
 |---|---|---|
