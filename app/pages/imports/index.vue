@@ -25,9 +25,9 @@ const { data: imports, error, refresh } = useAsyncData('imports', async () => {
 	return data
 })
 
-const hasErrors = (job: ImportSummary) => job.status === 'partial' || job.status === 'failed'
+const hasDetail = (job: ImportSummary) => job.status === 'partial' || job.status === 'failed' || !!job.rates_changed
 
-async function showErrors(job: ImportSummary) {
+async function showDetail(job: ImportSummary) {
 	try {
 		const { data } = await api<{ data: ImportDetail }>(`/api/admin/imports/${job.id}`)
 		detail.value = data
@@ -66,15 +66,15 @@ async function showErrors(job: ImportSummary) {
 						{{ job.provider_name }} · {{ formatDateTime(job.created_at) }}
 					</p>
 					<p class="text-xs text-muted">
-						{{ $t('imports.rowCounts', { rates: job.rows_ok, errors: job.rows_err }) }}
+						{{ $t('imports.rowCounts', { rates: job.rows_ok, changed: job.rates_changed ?? '—', errors: job.rows_err }) }}
 					</p>
 					<div class="flex flex-wrap items-center gap-2">
 						<ImportStatusBadge :status="job.status" />
 						<UBadge v-if="job.dry_run" color="neutral" variant="outline" size="sm">
 							{{ $t('imports.onlyValidated') }}
 						</UBadge>
-						<UButton v-if="hasErrors(job)" color="neutral" variant="link" size="xs" @click="showErrors(job)">
-							{{ $t('imports.viewErrors') }}
+						<UButton v-if="hasDetail(job)" color="neutral" variant="link" size="xs" @click="showDetail(job)">
+							{{ $t('imports.viewDetail') }}
 						</UButton>
 					</div>
 				</li>
@@ -90,6 +90,9 @@ async function showErrors(job: ImportSummary) {
 						</th>
 						<th class="px-5 py-3 text-right font-semibold">
 							{{ $t('imports.rates') }}
+						</th>
+						<th class="px-5 py-3 text-right font-semibold">
+							{{ $t('imports.changed') }}
 						</th>
 						<th class="px-5 py-3 font-semibold">
 							{{ $t('common.status') }}
@@ -115,6 +118,9 @@ async function showErrors(job: ImportSummary) {
 						<td class="px-5 py-3 text-right tabular-nums">
 							{{ job.rows_ok }}
 						</td>
+						<td class="px-5 py-3 text-right tabular-nums">
+							{{ job.rates_changed ?? '—' }}
+						</td>
 						<td class="px-5 py-3">
 							<div class="flex flex-wrap gap-2">
 								<ImportStatusBadge :status="job.status" />
@@ -124,8 +130,8 @@ async function showErrors(job: ImportSummary) {
 							</div>
 						</td>
 						<td class="px-5 py-3 text-right">
-							<UButton v-if="hasErrors(job)" color="neutral" variant="ghost" size="sm" @click="showErrors(job)">
-								{{ $t('imports.viewErrors') }}
+							<UButton v-if="hasDetail(job)" color="neutral" variant="ghost" size="sm" @click="showDetail(job)">
+								{{ $t('imports.viewDetail') }}
 							</UButton>
 						</td>
 					</tr>
@@ -134,9 +140,13 @@ async function showErrors(job: ImportSummary) {
 		</div>
 
 		<ImportForm v-if="can('imports:create')" v-model:open="creating" @finished="refresh()" />
-		<UModal v-model:open="showingDetail" :title="$t('imports.errorsOf', { file: detail?.filename ?? '' })" :description="$t('imports.errorsHelp')">
+		<UModal v-model:open="showingDetail" :title="$t('imports.detailOf', { file: detail?.filename ?? '' })" :description="$t(detail?.dry_run ? 'imports.willChange' : 'imports.didChange')" :ui="{ content: 'max-w-2xl' }">
 			<template #body>
-				<ImportErrorList v-if="detail" :job="detail" :max="50" />
+				<div v-if="detail" class="space-y-4 text-sm">
+					<ImportCounts :job="detail" />
+					<ImportChangeList :job="detail" />
+					<ImportErrorList :job="detail" :max="50" />
+				</div>
 			</template>
 		</UModal>
 	</div>

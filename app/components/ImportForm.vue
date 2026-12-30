@@ -75,6 +75,7 @@ const items = computed<ImportItem[]>(() => (fromSource.value
 
 const started = computed(() => Object.keys(outcomes.value).length > 0)
 const ready = computed(() => items.value.filter(({ name }) => canImport(outcomes.value[name]?.validated) && !outcomes.value[name]?.imported))
+const toOverwrite = computed(() => ready.value.reduce((total, { name }) => total + (outcomes.value[name]?.validated?.rates_changed ?? 0), 0))
 const finished = computed(() => items.value.filter(({ name }) => outcomes.value[name] && !outcomes.value[name].running).length)
 
 const originTabs = computed(() => [
@@ -152,6 +153,7 @@ async function send(list: ImportItem[], dryRun: boolean) {
 				<p class="text-sm text-muted" role="status">
 					{{ running ? $t('imports.progress', { done: finished, total: items.length }) : $t(ready.length ? 'imports.reviewHelp' : 'imports.nothingLeft') }}
 				</p>
+				<UAlert v-if="!running && toOverwrite" color="warning" variant="subtle" icon="i-lucide-triangle-alert" :description="$t('imports.overwrites', { count: toOverwrite })" />
 				<ul class="max-h-96 divide-y divide-default overflow-y-auto text-sm">
 					<li v-for="item in items" :key="item.name" class="space-y-1 py-3">
 						<div class="flex items-center justify-between gap-3">
@@ -161,6 +163,9 @@ async function send(list: ImportItem[], dryRun: boolean) {
 								{{ $t('imports.failed') }}
 							</UBadge>
 							<ImportStatusBadge v-else-if="outcomes[item.name]?.imported" :status="outcomes[item.name]!.imported!.status" />
+							<UBadge v-else-if="isUpToDate(outcomes[item.name]?.validated)" color="neutral" variant="subtle" size="sm">
+								{{ $t('imports.upToDate') }}
+							</UBadge>
 							<UBadge v-else-if="outcomes[item.name]?.validated" :color="canImport(outcomes[item.name]?.validated) ? 'info' : 'error'" variant="subtle" size="sm">
 								{{ $t(canImport(outcomes[item.name]?.validated) ? 'imports.ready' : 'imports.unusable') }}
 							</UBadge>
@@ -170,9 +175,8 @@ async function send(list: ImportItem[], dryRun: boolean) {
 						</p>
 						<template v-for="job in [outcomes[item.name]?.imported ?? outcomes[item.name]?.validated]" :key="job?.id">
 							<template v-if="job && !outcomes[item.name]?.running">
-								<p class="text-muted">
-									{{ $t('imports.counts', importCounts(job)) }}
-								</p>
+								<ImportCounts :job="job" />
+								<ImportChangeList :job="job" />
 								<ImportErrorList :job="job" />
 							</template>
 						</template>
