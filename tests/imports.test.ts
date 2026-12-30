@@ -1,18 +1,19 @@
 import type { ImportDetail } from '../shared/types/admin'
 import { describe, expect, it } from 'vitest'
-import { canImport, importCounts, importProblem, isFinished, quarterName } from '../app/utils/imports'
+import { canImport, importCounts, importProblem, isFinished, isUpToDate, quarterName } from '../app/utils/imports'
 import { isUploadPath, MAX_UPLOAD_BYTES, uploadRejection } from '../server/utils/upload'
 
 const job = (changes: Partial<ImportDetail>): ImportDetail => ({
-	id: 1, filename: 'a.xls', dry_run: true, status: 'completed', rows_total: 50, rows_ok: 10, rows_err: 0, error_log: null, ...changes,
+	id: 1, filename: 'a.xls', dry_run: true, status: 'completed', rows_total: 50, rows_ok: 10, rows_err: 0,
+	rates_new: 7, rates_changed: 1, rates_unchanged: 2, error_log: null, change_log: null, ...changes,
 })
 const sheetError = { sheet: '02102026', row_n: 0, column: null, value: null, message: 'no date' }
 
 describe('imports', () => {
 	it('counts the sheets that could not be read as errors', () => {
-		expect(importCounts(job({ error_log: { errors: [sheetError], truncated: false, rows_skipped: 40 } }))).toEqual({ rates: 10, errors: 1, skipped: 40 })
+		expect(importCounts(job({ error_log: { errors: [sheetError], truncated: false, rows_skipped: 40 } }))).toMatchObject({ errors: 1, skipped: 40 })
 		expect(importCounts(job({ rows_err: 1500, error_log: { errors: [sheetError], truncated: true, rows_skipped: 0 } })).errors).toBe(1500)
-		expect(importCounts(job({}))).toEqual({ rates: 10, errors: 0, skipped: 0 })
+		expect(importCounts(job({}))).toEqual({ added: 7, changed: 1, unchanged: 2, errors: 0, skipped: 0 })
 	})
 
 	it('only files with something usable go on to the import', () => {
@@ -21,6 +22,13 @@ describe('imports', () => {
 		expect(canImport(job({ status: 'failed' }))).toBe(false)
 		expect(canImport(job({ rows_ok: 0 }))).toBe(false)
 		expect(canImport(undefined)).toBe(false)
+	})
+
+	it('a file whose rates are all stored has nothing to import', () => {
+		const same = job({ rates_new: 0, rates_changed: 0, rates_unchanged: 10 })
+		expect([isUpToDate(same), canImport(same)]).toEqual([true, false])
+		expect(isUpToDate(job({ rates_new: 0 }))).toBe(false)
+		expect(isUpToDate(job({ rates_new: null, rates_changed: null, rates_unchanged: null }))).toBe(false)
 	})
 
 	it('explains why a file was not accepted', () => {

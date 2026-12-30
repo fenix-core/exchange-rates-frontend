@@ -139,6 +139,11 @@ export interface ImportSummary {
 	rows_total: number | null
 	rows_ok: number
 	rows_err: number
+	// Effect on the stored rates, or the expected one when it is only a check.
+	// Null while it runs and on imports older than these counts.
+	rates_new: number | null
+	rates_changed: number | null
+	rates_unchanged: number | null
 	created_at: string
 	ended_at: string | null
 }
@@ -152,6 +157,16 @@ export interface ImportError {
 	message: string
 }
 
+// A stored rate replaced by another value. Amounts are decimal strings.
+export interface RateChange {
+	currency: string
+	trade_side: 'mid' | 'buy' | 'sell'
+	// YYYY-MM-DD, the date in the official file.
+	value_date: string
+	old_rate: string
+	new_rate: string
+}
+
 export interface ImportDetail {
 	id: number
 	filename: string
@@ -160,7 +175,13 @@ export interface ImportDetail {
 	rows_total: number | null
 	rows_ok: number
 	rows_err: number
+	// Effect on the stored rates, or the expected one when it is only a check.
+	// Null while it runs and on imports older than these counts.
+	rates_new: number | null
+	rates_changed: number | null
+	rates_unchanged: number | null
 	error_log: { errors: ImportError[], truncated: boolean, rows_skipped: number } | null
+	change_log: { changes: RateChange[], truncated: boolean } | null
 }
 
 // Provider whose official files the API can read.
