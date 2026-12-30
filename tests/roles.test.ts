@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canAssignOwnRoles, canEditRole, canGiveRole, canRemoveRole, groupPermissions, requiredPermissions, selectionState, togglePermissions } from '../app/utils/roles'
+import { canAssignOwnRoles, canChangeStatusOf, canEditRole, canGiveRole, canRemoveRole, groupPermissions, requiredPermissions, selectionState, togglePermissions } from '../app/utils/roles'
 
 describe('role permissions', () => {
 	it('are grouped by module, in the order of the API, viewing first', () => {
@@ -40,6 +40,13 @@ describe('role permissions', () => {
 		expect(canRemoveRole('super_admin', false, 'super_admin')).toBe(true)
 		expect(canRemoveRole('super_admin', false, 'user_manager')).toBe(false)
 		expect(canRemoveRole('billing_manager', false, 'user_manager')).toBe(true)
+	})
+
+	it('only a super administrator changes the status of another', () => {
+		expect(canChangeStatusOf(['user_manager', 'super_admin'], 'user_manager')).toBe(false)
+		expect(canChangeStatusOf(['user_manager', 'super_admin'], 'super_admin')).toBe(true)
+		expect(canChangeStatusOf(['billing_manager'], 'user_manager')).toBe(true)
+		expect(canChangeStatusOf([], 'user_manager')).toBe(true)
 	})
 
 	it('toggling a group leaves the rest alone and repeats nothing', () => {
