@@ -16,6 +16,8 @@ cp .env.example .env                  # set NUXT_SESSION_PASSWORD
 pnpm dev                              # http://localhost:3000
 ```
 
+Or `./start.sh`: right Node version (nvm), dependencies and `pnpm dev` in one step. Without a `.env` it creates one with a random session secret, pointing to a local API (`./start.sh --db` in `exchange-rates-api`, which also explains how to create the first `super_admin`).
+
 | Command | What |
 |---|---|
 | `pnpm dev` | Dev server with HMR |
