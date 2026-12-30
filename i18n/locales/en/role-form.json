@@ -1,0 +1,14 @@
+{
+	"roleForm": {
+		"createTitle": "Create role",
+		"createIntro": "Name it and check what its users can do. Then assign it on each user's page.",
+		"editTitle": "Rename role",
+		"editIntro": "Its users will see the new name. Its permissions stay the same.",
+		"name": "Name",
+		"nameRequired": "Enter a name for the role.",
+		"taken": "There is already a role with that name.",
+		"forbidden": "Your role does not allow this change.",
+		"created": "Role created",
+		"saved": "Role updated"
+	}
+}

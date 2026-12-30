@@ -16,6 +16,8 @@ useHead({ title: () => (role.value ? roleName(role.value.code, role.value.name) 
 const { user } = useAuth()
 const editable = computed(() => canEditRole(String(code), user.value?.activeRole))
 const editing = ref(false)
+const renaming = ref(false)
+const otherNames = computed(() => (roles.value ?? []).filter(other => other.code !== code).map(other => roleName(other.code, other.name)))
 const modules = computed(() => groupPermissions(role.value?.permissions ?? []))
 
 const tab = ref('permissions')
@@ -52,13 +54,19 @@ const tabs = computed(() => [
 							{{ role.code }}
 						</p>
 					</div>
-					<UTooltip v-if="can('roles:permissions')" :text="$t('roles.protected')" :disabled="editable">
-						<span>
-							<UButton variant="soft" icon="i-lucide-key-round" :disabled="!editable" @click="editing = true">
-								{{ $t('roles.editPermissions') }}
-							</UButton>
-						</span>
-					</UTooltip>
+					<div class="flex flex-wrap gap-2">
+						<UButton v-if="can('roles:update') && !role.is_system" color="neutral" variant="soft" icon="i-lucide-pencil" @click="renaming = true">
+							{{ $t('roles.rename') }}
+						</UButton>
+						<UTooltip v-if="can('roles:permissions')" :text="$t('roles.protected')" :disabled="editable">
+							<span>
+								<UButton variant="soft" icon="i-lucide-key-round" :disabled="!editable" @click="editing = true">
+									{{ $t('roles.editPermissions') }}
+								</UButton>
+							</span>
+						</UTooltip>
+						<RoleDeleteButton v-if="can('roles:delete') && !role.is_system" :role="role" />
+					</div>
 				</div>
 			</section>
 
@@ -102,6 +110,7 @@ const tabs = computed(() => [
 			</section>
 			<RoleUsersCard v-else :role="role.code" />
 
+			<RoleForm v-model:open="renaming" :role="role" :names="otherNames" @saved="refresh()" />
 			<RolePermissionsModal v-model:open="editing" :role="role" @saved="refresh()" />
 		</template>
 	</div>

@@ -18,6 +18,9 @@ function edit(code: string) {
 	editing.value = true
 }
 
+const creating = ref(false)
+const names = computed(() => (roles.value ?? []).map(({ code, name }) => roleName(code, name)))
+
 const search = ref('')
 const rows = computed(() => (roles.value ?? [])
 	.map(({ code, name, description, permissions }) => ({
@@ -34,6 +37,9 @@ const rows = computed(() => (roles.value ?? [])
 		<PageHeader :title="$t('nav.roles')" :description="$t('roles.description')">
 			<UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" :loading="status === 'pending'" @click="refresh()">
 				{{ $t('common.refresh') }}
+			</UButton>
+			<UButton v-if="can('roles:create')" icon="i-lucide-plus" @click="creating = true">
+				{{ $t('roles.create') }}
 			</UButton>
 		</PageHeader>
 
@@ -98,6 +104,7 @@ const rows = computed(() => (roles.value ?? [])
 			</table>
 		</div>
 
+		<RoleForm v-model:open="creating" :names="names" />
 		<RolePermissionsModal v-if="edited" v-model:open="editing" :role="edited" @saved="refresh()" />
 	</div>
 </template>

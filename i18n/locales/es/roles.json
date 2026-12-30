@@ -75,6 +75,16 @@
 		"rolesRead": "Roles y los permisos que otorgan.",
 		"rolesAssign": "Asignar y quitar roles a los usuarios. El de superadministrador, solo quien actúa con él.",
 		"rolesPermissions": "Cambiar lo que otorga cada rol. Solo se pueden añadir permisos que se tienen.",
-		"limitedHelp": "Solo puedes añadir permisos que tiene tu rol actual. Los demás aparecen bloqueados."
+		"limitedHelp": "Solo puedes añadir permisos que tiene tu rol actual. Los demás aparecen bloqueados.",
+		"create": "Crear rol",
+		"rename": "Renombrar",
+		"delete": "Eliminar rol",
+		"deleted": "Rol eliminado",
+		"deleteWarning": "El rol se elimina para siempre. Solo se puede eliminar si ningún usuario lo tiene.",
+		"inUse": "Hay usuarios con este rol. Quítaselo primero, desde la ficha de cada uno.",
+		"actionUpdate": "Renombrar",
+		"rolesCreate": "Crear roles, solo con permisos que se tienen.",
+		"rolesUpdate": "Cambiar el nombre y la descripción de los roles creados aquí.",
+		"rolesDelete": "Eliminar roles creados aquí que no tenga ningún usuario."
 	}
 }

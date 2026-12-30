@@ -1,0 +1,14 @@
+{
+	"roleForm": {
+		"createTitle": "Crear rol",
+		"createIntro": "Ponle un nombre y marca lo que podrá hacer quien lo use. Después lo asignas desde la ficha de cada usuario.",
+		"editTitle": "Renombrar rol",
+		"editIntro": "Quienes lo tienen verán el nombre nuevo. Sus permisos no cambian.",
+		"name": "Nombre",
+		"nameRequired": "Escribe un nombre para el rol.",
+		"taken": "Ya hay un rol con ese nombre.",
+		"forbidden": "Tu rol no permite hacer este cambio.",
+		"created": "Rol creado",
+		"saved": "Rol actualizado"
+	}
+}
