@@ -13,6 +13,7 @@ La app es una SPA. El navegador solo habla con su servidor Nitro (BFF), y este c
 ## BFF
 
 - `/api/admin/**` se reenvía a `/admin/**`. La ruta solo admite segmentos simples, así que no puede salir de ese árbol.
+- Solo `POST /api/admin/providers/{code}/import` recibe un archivo: el cuerpo se reenvía byte a byte, con 50 MB como máximo (el mismo tope de la API). El resto es JSON.
 - Toda petición que no sea GET o HEAD exige el mismo `Origin` (`server/middleware/csrf.ts`).
 - Los errores 4xx de la API conservan su código y el tipo de problema; los demás se vuelven 502.
 - `X-Forwarded-For` pasa sin cambios para que el límite de login de la API vea al visitante.

@@ -124,3 +124,58 @@ export interface NotificationPolicy {
 	known_channels: string[]
 	known_events: string[]
 }
+
+export type ImportStatus = 'pending' | 'processing' | 'completed' | 'partial' | 'failed'
+
+export interface ImportSummary {
+	id: number
+	provider: string
+	provider_name: string
+	filename: string
+	format: string
+	// Checked only: nothing was saved.
+	dry_run: boolean
+	status: ImportStatus
+	rows_total: number | null
+	rows_ok: number
+	rows_err: number
+	created_at: string
+	ended_at: string | null
+}
+
+export interface ImportError {
+	sheet: string | null
+	// 0 when the error is of the whole sheet or file.
+	row_n: number
+	column: string | null
+	value: string | null
+	message: string
+}
+
+export interface ImportDetail {
+	id: number
+	filename: string
+	dry_run: boolean
+	status: ImportStatus
+	rows_total: number | null
+	rows_ok: number
+	rows_err: number
+	error_log: { errors: ImportError[], truncated: boolean, rows_skipped: number } | null
+}
+
+// Provider whose official files the API can read.
+export interface ImportFormat {
+	provider: string
+	name: string
+	format_version: string
+	format_label: string | null
+	format_url: string | null
+	// The API can also download them from the source.
+	has_history_files: boolean
+}
+
+export interface HistoryFile {
+	name: string
+	year: number
+	quarter: number
+}

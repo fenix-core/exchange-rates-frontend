@@ -28,6 +28,14 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
 export const NAV: NavEntry[] = [
 	{ label: 'nav.home', icon: 'i-lucide-layout-dashboard', to: '/' },
 	{
+		key: 'rates',
+		label: 'nav.rates',
+		icon: 'i-lucide-chart-line',
+		children: [
+			{ label: 'nav.imports', icon: 'i-lucide-file-up', to: '/imports', action: 'imports:read' },
+		],
+	},
+	{
 		key: 'billing',
 		label: 'nav.billing',
 		icon: 'i-lucide-credit-card',

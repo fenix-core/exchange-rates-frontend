@@ -11,7 +11,9 @@ export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
 interface ApiRequest {
 	method?: ApiMethod
 	query?: Record<string, unknown>
-	body?: Record<string, unknown>
+	// Bytes go as they are, with their `contentType`.
+	body?: Record<string, unknown> | Uint8Array<ArrayBuffer>
+	contentType?: string
 	accessToken?: string
 	// Role to act with; without it the API uses the account's default role.
 	staffRole?: string
@@ -25,6 +27,9 @@ export async function callApi<T>(event: H3Event, path: string, request: ApiReque
 	const forwardedFor = getHeader(event, 'x-forwarded-for')
 	if (forwardedFor) {
 		headers['x-forwarded-for'] = forwardedFor
+	}
+	if (request.contentType) {
+		headers['content-type'] = request.contentType
 	}
 	if (request.accessToken) {
 		headers.authorization = `Bearer ${request.accessToken}`
