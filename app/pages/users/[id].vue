@@ -31,6 +31,7 @@ const tab = ref('roles')
 const tabs = computed(() => [
 	{ label: t('users.staffRoles'), value: 'roles', icon: 'i-lucide-shield' },
 	...(account.value?.limits ? [{ label: t('limits.title'), value: 'limits', icon: 'i-lucide-gauge' }] : []),
+	{ label: t('users.apiKeys'), value: 'keys', icon: 'i-lucide-key-round' },
 ])
 
 const { saving, save: saveChange } = useSave()
@@ -47,10 +48,12 @@ const STATUS_ACTIONS: { status: UserStatus, label: string, icon: string, color: 
 	{ status: 'active', label: 'users.reactivate', icon: 'i-lucide-circle-check', color: 'success' },
 	{ status: 'suspended', label: 'users.suspend', icon: 'i-lucide-circle-pause', color: 'warning', warning: 'users.suspendWarning' },
 	{ status: 'banned', label: 'users.ban', icon: 'i-lucide-ban', color: 'error', warning: 'users.banWarning' },
+	{ status: 'deleted', label: 'users.delete', icon: 'i-lucide-trash-2', color: 'error', warning: 'users.deleteWarning' },
 ]
-const statusActions = computed(() => STATUS_ACTIONS.filter(action =>
-	action.status !== account.value?.status
-	&& !(action.status === 'active' && account.value?.status === 'pending_verification')))
+const statusActions = computed(() => {
+	const targets = account.value ? statusChanges(account.value.status, can('users:delete')) : []
+	return STATUS_ACTIONS.filter(action => targets.includes(action.status))
+})
 
 const pendingAction = ref<typeof STATUS_ACTIONS[number] | null>(null)
 async function changeStatus(action: typeof STATUS_ACTIONS[number]) {
@@ -101,7 +104,7 @@ async function changeStatus(action: typeof STATUS_ACTIONS[number]) {
 						</UButton>
 					</div>
 				</div>
-				<dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+				<dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
 					<div>
 						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
 							{{ $t('users.created') }}
@@ -126,12 +129,21 @@ async function changeStatus(action: typeof STATUS_ACTIONS[number]) {
 						</dt>
 						<dd>{{ account.api_keys.length }}</dd>
 					</div>
+					<div>
+						<dt class="text-xs font-semibold uppercase tracking-wide text-dimmed">
+							{{ $t('businessRole.title') }}
+						</dt>
+						<dd>
+							<UserBusinessRole :user-id="account.id" :role="account.role" @saved="refresh()" />
+						</dd>
+					</div>
 				</dl>
 			</section>
 
-			<UTabs v-model="tab" :items="tabs" :content="false" />
+			<UTabs v-model="tab" :items="tabs" :content="false" :ui="{ leadingIcon: 'hidden sm:block' }" />
 
 			<UserLimitsCard v-if="tab === 'limits' && account.limits" :user-id="account.id" :limits="account.limits" @saved="refresh()" />
+			<UserKeysCard v-else-if="tab === 'keys'" :keys="account.api_keys" @saved="refresh()" />
 			<UserRolesCard v-else :account="account" :roles="data?.roles ?? []" @saved="refresh()" />
 		</template>
 

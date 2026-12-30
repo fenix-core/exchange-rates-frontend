@@ -46,7 +46,9 @@
 		"removeWarning": "Perderá de inmediato los permisos del rol {role}.",
 		"roleRemoved": "Rol quitado",
 		"noRoles": "Sin roles asignados.",
-		"ownRolesAdmin": "Puedes añadirte y quitarte roles, salvo el de superadministrador. La estrella marca con cuál inicias sesión."
+		"ownRolesAdmin": "Puedes añadirte y quitarte roles, salvo el de superadministrador. La estrella marca con cuál inicias sesión.",
+		"delete": "Eliminar",
+		"deleteWarning": "Se cerrarán sus sesiones y sus API keys dejarán de funcionar. Seguirá en la lista como eliminado, su correo no se podrá usar en otra cuenta y podrás reactivarlo."
 	},
 	"userForm": {
 		"title": "Crear usuario",
@@ -60,5 +62,26 @@
 		"passwordInvalid": "La contraseña debe tener entre {min} y {max} caracteres.",
 		"forbidden": "Tu rol actual no permite crear usuarios.",
 		"failed": "No se pudo crear el usuario. Intenta de nuevo."
+	},
+	"businessRole": {
+		"title": "Rol de negocio",
+		"edit": "Cambiar rol de negocio",
+		"help": "Clasifica la cuenta. No da acceso a esta app: para eso están los roles de gestión.",
+		"user": "Usuario",
+		"developer": "Desarrollador",
+		"admin": "Administrador",
+		"saved": "Rol de negocio actualizado"
+	},
+	"apiKeys": {
+		"description": "Cada clave puede tener su propio tope, además de los límites de la cuenta.",
+		"name": "Clave",
+		"lastUsed": "Último uso",
+		"empty": "Este usuario no tiene API keys.",
+		"editNamed": "Editar límites de {name}",
+		"noCap": "Sin tope propio: solo los límites de la cuenta",
+		"active": "Activa",
+		"suspended": "Suspendida",
+		"expired": "Vencida",
+		"revoked": "Revocada"
 	}
 }

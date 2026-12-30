@@ -46,7 +46,9 @@
 		"removeWarning": "They will immediately lose the permissions of the {role} role.",
 		"roleRemoved": "Role removed",
 		"noRoles": "No roles assigned.",
-		"ownRolesAdmin": "You can add and remove your own roles, except super administrator. The star marks the one you sign in with."
+		"ownRolesAdmin": "You can add and remove your own roles, except super administrator. The star marks the one you sign in with.",
+		"delete": "Delete",
+		"deleteWarning": "Its sessions will be closed and its API keys will stop working. It stays in the list as deleted, its email cannot be used for another account, and you can reactivate it."
 	},
 	"userForm": {
 		"title": "Create user",
@@ -60,5 +62,26 @@
 		"passwordInvalid": "The password must be between {min} and {max} characters.",
 		"forbidden": "Your current role cannot create users.",
 		"failed": "The user could not be created. Try again."
+	},
+	"businessRole": {
+		"title": "Business role",
+		"edit": "Change business role",
+		"help": "It classifies the account. It gives no access to this app: staff roles do.",
+		"user": "User",
+		"developer": "Developer",
+		"admin": "Administrator",
+		"saved": "Business role updated"
+	},
+	"apiKeys": {
+		"description": "Each key can have its own cap, on top of the account's limits.",
+		"name": "Key",
+		"lastUsed": "Last used",
+		"empty": "This user has no API keys.",
+		"editNamed": "Edit limits of {name}",
+		"noCap": "No cap of its own: only the account's limits",
+		"active": "Active",
+		"suspended": "Suspended",
+		"expired": "Expired",
+		"revoked": "Revoked"
 	}
 }
