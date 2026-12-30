@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Permission, StaffRole } from '#shared/types/admin'
 
-// Edits what a role grants: one by one, by module or by action.
+// Edits what a role grants: one by one, by module or all at once.
 const props = defineProps<{ role: StaffRole }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [] }>()
@@ -31,15 +31,13 @@ watch(open, (isOpen) => {
 	}
 }, { immediate: true })
 
-// Only actions shared by several modules are worth a shortcut.
-const bulkActions = computed(() => ['read', 'write'].map(action => ({
-	action,
-	permissions: codes.value.filter(code => code.endsWith(`:${action}`)),
-})))
+const shortcuts = computed(() => [
+	{ label: t('common.all'), permissions: codes.value },
+	{ label: t('roles.allRead'), permissions: codes.value.filter(code => actionOf(code) === 'read') },
+])
 
 function toggle(permissions: string[], checked: boolean | 'indeterminate') {
-	const changed = permissions.filter(permission => !required.value.includes(permission))
-	selected.value = togglePermissions(selected.value, changed, checked === true)
+	selected.value = togglePermissions(selected.value, permissions, checked === true, required.value)
 }
 
 async function submit() {
@@ -71,11 +69,11 @@ async function submit() {
 						{{ $t('roles.bulk') }}
 					</span>
 					<UCheckbox
-						v-for="bulk in bulkActions"
-						:key="bulk.action"
-						:label="permissionAction(bulk.action)"
-						:model-value="selectionState(selected, bulk.permissions)"
-						@update:model-value="checked => toggle(bulk.permissions, checked)"
+						v-for="shortcut in shortcuts"
+						:key="shortcut.label"
+						:label="shortcut.label"
+						:model-value="selectionState(selected, shortcut.permissions)"
+						@update:model-value="checked => toggle(shortcut.permissions, checked)"
 					/>
 				</div>
 				<section v-for="group in modules" :key="group.module" class="overflow-hidden rounded-xl border border-default">

@@ -1,21 +1,21 @@
 // One entry per thing an account can do in the app, and the API permission it
-// needs today. The API is still coarser (several actions share a permission):
-// when it splits one, change only the value here.
+// needs: each action has its own.
 export const ACTION_PERMISSIONS = {
 	'users:read': 'users:read',
-	'users:status': 'users:write',
-	'users:limits': 'users:write',
-	'users:roles': 'roles:write',
-	'roles:read': 'users:read',
-	'roles:permissions': 'roles:write',
+	'users:create': 'users:create',
+	'users:status': 'users:status',
+	'users:limits': 'users:limits',
+	'users:roles': 'roles:assign',
+	'roles:read': 'roles:read',
+	'roles:permissions': 'roles:permissions',
 	'plans:read': 'billing:read',
 	'plans:write': 'billing:write',
-	'webhooks:read': 'providers:read',
-	'webhooks:create': 'providers:write',
-	'webhooks:test': 'providers:write',
-	'webhooks:deactivate': 'providers:write',
-	'notifications:read': 'providers:read',
-	'notifications:write': 'providers:write',
+	'webhooks:read': 'webhooks:read',
+	'webhooks:create': 'webhooks:create',
+	'webhooks:test': 'webhooks:test',
+	'webhooks:deactivate': 'webhooks:delete',
+	'notifications:read': 'notifications:read',
+	'notifications:write': 'notifications:write',
 } as const
 
 export type Action = keyof typeof ACTION_PERMISSIONS

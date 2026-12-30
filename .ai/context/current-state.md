@@ -7,7 +7,7 @@
 | Ruta | Qué permite |
 |---|---|
 | `/login` | Entrar con una cuenta personal. Es la única pública |
-| `/users`, `/users/{id}` | Buscar, suspender, banear, reactivar, filtrar por rol, añadir o quitar roles, elegir el de inicio y fijar límites |
+| `/users`, `/users/{id}` | Crear, buscar, suspender, banear, reactivar, filtrar por rol, añadir o quitar roles, elegir el de inicio y fijar límites |
 | `/roles`, `/roles/{code}` | Ver roles y sus usuarios, y editar los permisos que otorga cada uno (`super_admin`, solo actuando con ese rol) |
 | `/plans` | Editar cuotas y días de prueba |
 | `/webhooks`, `/webhooks/{id}` | Crear, probar, desactivar y ver entregas |
@@ -15,7 +15,7 @@
 
 **Idioma:** español o inglés, con el selector junto al tema (también en el login). Las direcciones no cambian; empieza en español y la elección se guarda en la cookie `language`. `tests/languages.test.ts` falla si falta un texto en algún idioma.
 
-Con varios roles, el menú lateral permite cambiar el rol activo. Requiere una API posterior a `0.0.026`; con una anterior el selector no aparece. Elegir el rol de inicio propio, filtrar usuarios por rol y editar permisos piden la API con `PUT /admin/roles/{code}/permissions`.
+Con varios roles, el menú lateral permite cambiar el rol activo. Requiere una API posterior a `0.0.026`; con una anterior el selector no aparece. Elegir el rol de inicio propio, filtrar usuarios por rol y editar permisos piden la API con `PUT /admin/roles/{code}/permissions`. Crear usuarios y cambiar los roles propios (solo como `super_admin`, que nadie puede quitarse) piden la API posterior a `0.0.027`, igual que los permisos por acción: **la API se despliega primero**, porque con una anterior la app oculta webhooks, notificaciones, roles y los cambios en usuarios.
 
 Sin sesión también responden `/health` y `/version` (o `/version.json`): release y fecha de la imagen en ejecución. Fuera de la imagen, `0.0.1-dev`.
 
@@ -26,5 +26,5 @@ Sin sesión también responden `/health` y `/version` (o `/version.json`): relea
 ## Límites conocidos
 
 - **Una sola réplica:** la renovación de tokens se agrupa en memoria ([ADR 0002](../decisions/0002-management-app.md)).
-- **Sin recuperar contraseña:** la API todavía no lo ofrece.
+- **Sin cambiar ni recuperar contraseña:** la API todavía no lo ofrece; la inicial la define quien crea la cuenta.
 - **Sin pantalla** para la política de notificaciones por proveedor ni para las importaciones, que la API sí ofrece.

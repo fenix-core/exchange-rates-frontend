@@ -8,7 +8,7 @@ describe('visibleNav', () => {
 	it('hides views without permission and the modules left empty', () => {
 		expect(visibleNav(NAV, []).some(isNavGroup)).toBe(false)
 		const security = visibleNav(NAV, ['users:read']).filter(isNavGroup)[0]
-		expect(security?.children.map(view => view.to)).toEqual(['/users', '/roles'])
+		expect(security?.children.map(view => view.to)).toEqual(['/users'])
 	})
 })
 

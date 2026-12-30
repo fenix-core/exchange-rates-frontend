@@ -17,6 +17,7 @@ const search = ref('')
 const status = ref<UserStatus | typeof ALL>(ALL)
 const role = ref<string>(ALL)
 const page = ref(1)
+const creating = ref(false)
 const email = ref('')
 
 const statusItems = computed(() => [
@@ -24,7 +25,8 @@ const statusItems = computed(() => [
 	...Object.entries(USER_STATUS).map(([value, { label }]) => ({ label: t(label), value: value as UserStatus })),
 ])
 
-const { data: roles } = useAsyncData('roles', async () => (await api<{ data: StaffRole[] }>('/api/admin/roles')).data)
+const { data: roles } = useAsyncData('roles', async () =>
+	can('roles:read') ? (await api<{ data: StaffRole[] }>('/api/admin/roles')).data : [])
 const roleItems = computed(() => [
 	{ label: t('users.allRoles'), value: ALL as string },
 	...(roles.value ?? []).map(({ code, name }) => ({ label: roleName(code, name), value: code })),
@@ -63,12 +65,16 @@ const total = computed(() => users.value?.meta.total ?? 0)
 			<UButton color="neutral" variant="ghost" icon="i-lucide-refresh-cw" :loading="loading" @click="refresh()">
 				{{ $t('common.refresh') }}
 			</UButton>
+			<UButton v-if="can('users:create')" icon="i-lucide-user-plus" @click="creating = true">
+				{{ $t('userForm.title') }}
+			</UButton>
 		</PageHeader>
+		<UserForm v-model:open="creating" />
 
 		<div class="flex flex-wrap gap-3 rounded-2xl border border-default bg-default p-4">
 			<UInput v-model="search" icon="i-lucide-search" :placeholder="$t('users.searchPlaceholder')" :aria-label="$t('users.search')" class="w-full sm:max-w-md" />
 			<USelect v-model="status" :items="statusItems" :aria-label="$t('common.status')" class="w-full sm:w-52" />
-			<USelect v-model="role" :items="roleItems" icon="i-lucide-shield" :aria-label="$t('roles.role')" class="w-full sm:w-60" />
+			<USelect v-if="can('roles:read')" v-model="role" :items="roleItems" icon="i-lucide-shield" :aria-label="$t('roles.role')" class="w-full sm:w-60" />
 		</div>
 
 		<UAlert v-if="error" color="error" variant="subtle" role="alert" :description="$t('users.loadFailed')" />

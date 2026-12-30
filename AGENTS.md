@@ -9,7 +9,7 @@ App de gestión (Nuxt 4 SPA + BFF Nitro) de `exchange-rates-api`: login y admini
 - **Solo es público lo listado en `app/utils/navigation.ts`** (hoy, el login).
 - **Nueva pantalla:** página con `definePageMeta({ action })`, entrada en `app/utils/nav.ts` (el menú se filtra por permisos) y datos con `useApi()` contra `/api/admin/**`, que el BFF reenvía a `/admin/**` de la API. La distribución sigue a `optibienestar-360-frontend`: menú lateral por módulos, cabecera fija y tarjetas.
 - **Textos de UI en español e inglés:** ninguno escrito en el componente; `$t('grupo.clave')` con la clave en el archivo de su pantalla, `i18n/locales/{es,en}/<pantalla>.json` (lo compartido, en `common.json`). Fechas y cuotas, con `useFormat()`.
-- **Permisos granulares:** cada acción (ver, crear, probar, desactivar…) tiene su propia entrada en `app/utils/permissions.ts` y se comprueba con `can('recurso:acción')`; nunca reutilizar la de otra acción. El valor es el permiso que exige hoy la API.
+- **Permisos granulares:** cada acción (ver, crear, probar, desactivar…) tiene su propia entrada en `app/utils/permissions.ts` y se comprueba con `can('recurso:acción')`; nunca reutilizar la de otra acción. El valor es el permiso que exige la API, también uno por acción.
 - El navegador **no** llama a la API: todo pasa por el BFF (`server/api/`). Los tokens nunca llegan a JavaScript.
 - **Ningún recurso de terceros** en el navegador (scripts, fuentes, analítica); la CSP está en `config/security-headers.ts`.
 - La autorización la decide la API; ocultar un botón no es un control de acceso. Nunca usar `ADMIN_API_TOKEN` aquí.
