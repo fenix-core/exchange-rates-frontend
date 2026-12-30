@@ -74,6 +74,7 @@
 		"usersKeyLimits": "Change the quotas of an API key. No screen yet: only through the API.",
 		"rolesRead": "Roles and the permissions they grant.",
 		"rolesAssign": "Assign and remove user roles. Super administrator, only by someone acting with it.",
-		"rolesPermissions": "Change what each role grants. Gives access to any other permission."
+		"rolesPermissions": "Change what each role grants. Only permissions one has can be added.",
+		"limitedHelp": "You can only add permissions your current role has. The others are locked."
 	}
 }
