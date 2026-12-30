@@ -22,6 +22,8 @@ export const ACTION_PERMISSIONS = {
 	'webhooks:deactivate': 'webhooks:delete',
 	'notifications:read': 'notifications:read',
 	'notifications:write': 'notifications:write',
+	'imports:read': 'imports:read',
+	'imports:create': 'imports:write',
 } as const
 
 export type Action = keyof typeof ACTION_PERMISSIONS
