@@ -25,11 +25,15 @@ export function useAuth() {
 		user.value = null
 	}
 
+	async function changePassword(current: string, next: string) {
+		await $fetch('/api/auth/password', { method: 'PUT', body: { current, next } })
+	}
+
 	// Reloads the app, so nothing loaded with the previous role stays on screen.
 	async function switchRole(role: string) {
 		await $fetch('/api/auth/role', { method: 'POST', body: { role } })
 		reloadNuxtApp({ path: '/', force: true })
 	}
 
-	return { user, restore, login, logout, switchRole }
+	return { user, restore, login, logout, changePassword, switchRole }
 }

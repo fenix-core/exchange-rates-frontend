@@ -7,6 +7,7 @@ La app es una SPA. El navegador solo habla con su servidor Nitro (BFF), y este c
 - Los tokens viajan en una cookie sellada: `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, 30 días. Nunca llegan a JavaScript. Por el `Secure`, producción exige HTTPS.
 - `NUXT_SESSION_PASSWORD` es obligatoria, de 32 caracteres o más.
 - El token de acceso se renueva 30 s antes de vencer. El de renovación es de **un solo uso**: presentarlo dos veces revoca la sesión en la API. `single-flight` agrupa las renovaciones simultáneas.
+- `PUT /api/auth/password` cambia la contraseña propia. La API cierra todas las sesiones y entrega tokens nuevos, que reemplazan a los de la cookie.
 - Un 401 de la API cierra la sesión y `useApi()` devuelve al login.
 
 ## BFF

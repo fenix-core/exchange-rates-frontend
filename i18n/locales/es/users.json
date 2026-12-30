@@ -51,7 +51,7 @@
 		"title": "Crear usuario",
 		"intro": "Se crea activo y sin roles. A continuación podrás asignárselos.",
 		"password": "Contraseña inicial",
-		"passwordHelp": "Mínimo {min} caracteres. Compártela por un canal seguro: por ahora no se puede cambiar.",
+		"passwordHelp": "Mínimo {min} caracteres. Compártela por un canal seguro y pide que la cambie al entrar.",
 		"submit": "Crear",
 		"created": "Usuario creado. Ahora puedes asignarle roles.",
 		"taken": "Ya existe una cuenta con ese correo.",

@@ -26,5 +26,5 @@ Sin sesión también responden `/health` y `/version` (o `/version.json`): relea
 ## Límites conocidos
 
 - **Una sola réplica:** la renovación de tokens se agrupa en memoria ([ADR 0002](../decisions/0002-management-app.md)).
-- **Sin cambiar ni recuperar contraseña:** la API todavía no lo ofrece; la inicial la define quien crea la cuenta.
+- **Sin recuperar contraseña:** la API todavía no lo ofrece. Cada quien cambia la suya desde el menú lateral, lo que pide la API con `PUT /me/password`; la inicial la define quien crea la cuenta.
 - **Sin pantalla** para la política de notificaciones por proveedor ni para las importaciones, que la API sí ofrece.

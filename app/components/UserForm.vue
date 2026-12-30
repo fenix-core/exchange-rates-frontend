@@ -9,7 +9,6 @@ const api = useApi()
 const toast = useToast()
 const { t, locale } = useI18n()
 const saving = ref(false)
-const passwordVisible = ref(false)
 // Message key: the text follows the language.
 const errorKey = ref('')
 const form = reactive({ email: '', password: '' })
@@ -17,7 +16,6 @@ const form = reactive({ email: '', password: '' })
 watch(open, () => {
 	Object.assign(form, { email: '', password: '' })
 	errorKey.value = ''
-	passwordVisible.value = false
 })
 
 const PROBLEMS: Record<string, string> = {
@@ -61,19 +59,7 @@ async function submit() {
 					<UInput v-model="form.email" type="email" autocomplete="off" required autofocus icon="i-lucide-mail" class="w-full" />
 				</UFormField>
 				<UFormField :label="$t('userForm.password')" name="password" :help="$t('userForm.passwordHelp', { min: MIN_PASSWORD })" required>
-					<UInput v-model="form.password" :type="passwordVisible ? 'text' : 'password'" autocomplete="new-password" required icon="i-lucide-lock" class="w-full">
-						<template #trailing>
-							<UButton
-								color="neutral"
-								variant="link"
-								size="sm"
-								:icon="passwordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-								:aria-label="$t(passwordVisible ? 'login.hidePassword' : 'login.showPassword')"
-								:title="$t(passwordVisible ? 'login.hidePassword' : 'login.showPassword')"
-								@click="passwordVisible = !passwordVisible"
-							/>
-						</template>
-					</UInput>
+					<PasswordInput v-model="form.password" autocomplete="new-password" />
 				</UFormField>
 			</form>
 		</template>
