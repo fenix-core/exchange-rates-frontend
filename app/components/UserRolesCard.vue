@@ -18,13 +18,13 @@ const canSetDefault = computed(() => canAssign.value || isSelf.value)
 const assigned = computed(() => props.account.staff_roles.map(code =>
 	props.roles.find(role => role.code === code) ?? { code, name: code, description: null, is_system: false, permissions: [] }))
 const available = computed(() => props.roles
-	.filter(({ code }) => !props.account.staff_roles.includes(code) && canGiveRole(code, me.value?.activeRole))
+	.filter(role => !props.account.staff_roles.includes(role.code) && canAssignRole(role, me.value?.activeRole, me.value?.permissions ?? []))
 	.map(({ code, name }) => ({ label: roleName(code, name), value: code })))
 
 const url = computed(() => `/api/admin/users/${props.account.id}/staff-roles`)
 const help = computed(() => {
 	if (!isSelf.value) {
-		return 'users.rolesHelp'
+		return canAssign.value && me.value?.activeRole !== 'super_admin' ? 'users.rolesHelpLimited' : 'users.rolesHelp'
 	}
 	return canAssign.value ? 'users.ownRolesAdmin' : 'users.ownRoles'
 })

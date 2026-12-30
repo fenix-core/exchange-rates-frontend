@@ -19,6 +19,7 @@
 		"self": "Tu cuenta",
 		"ownRoles": "No puedes añadirte ni quitarte roles, pero sí elegir con cuál inicias sesión.",
 		"rolesHelp": "Trabaja con un rol a la vez. La estrella marca con cuál inicia sesión.",
+		"rolesHelpLimited": "Trabaja con un rol a la vez. La estrella marca con cuál inicia sesión. Solo puedes añadir roles que no otorguen más que el tuyo.",
 		"defaultRole": "Rol de inicio",
 		"makeDefault": "Usar como rol de inicio",
 		"makeRoleDefault": "Usar {role} como rol de inicio",

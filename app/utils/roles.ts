@@ -84,6 +84,12 @@ export function canChangeStatusOf(staffRoles: string[], activeRole: string | nul
 	return staffRoles.every(role => canGiveRole(role, activeRole))
 }
 
+// Same rule as the API: except the super administrator, nobody gives a role
+// that grants more than their own.
+export function canAssignRole(role: { code: string, permissions: string[] }, activeRole: string | null | undefined, permissions: string[]): boolean {
+	return activeRole === SUPER_ADMIN || (canGiveRole(role.code, activeRole) && role.permissions.every(permission => permissions.includes(permission)))
+}
+
 export function canRemoveRole(role: string, isSelf: boolean, activeRole: string | null | undefined): boolean {
 	return canGiveRole(role, activeRole) && !(isSelf && role === SUPER_ADMIN)
 }

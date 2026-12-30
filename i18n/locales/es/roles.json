@@ -73,7 +73,7 @@
 		"usersLimits": "Cambiar las cuotas y la prueba de una cuenta.",
 		"usersKeyLimits": "Cambiar las cuotas de una API key. Todavía sin pantalla: solo por la API.",
 		"rolesRead": "Roles y los permisos que otorgan.",
-		"rolesAssign": "Asignar y quitar roles a los usuarios. El de superadministrador, solo quien actúa con él.",
+		"rolesAssign": "Asignar y quitar roles a los usuarios. Solo se dan los que no otorgan más que el propio.",
 		"rolesPermissions": "Cambiar lo que otorga cada rol. Solo se pueden añadir permisos que se tienen.",
 		"limitedHelp": "Solo puedes añadir permisos que tiene tu rol actual. Los demás aparecen bloqueados.",
 		"create": "Crear rol",
